@@ -14,7 +14,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 EXCELJS_CDN = "https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"
-ENGINE_VERSION = "page-0.1"
+ENGINE_VERSION = "page-0.2"
+# Where "Save to SharePoint" puts the Excel (Report Puller Data/reports). A Power Automate flow
+# on that folder turns each new .xlsx into a PDF (see app/PDF-FLOW.md).
+SHAREPOINT = {"driveId": "b!4d8bdwAK-k-A77UtsjAFExzefpjeXkxLnGhVCgIgK_Zu_GEvYLpDRKJIs2X8UxwL",
+              "reportsFolderId": "01Q4X3HXV4ZJGGOEUVIVGZ7XMTJ5YWXTND"}
 
 DEAL_STAGE_ORDER = ["990036394", "1340000899", "1365645876", "187742594", "187742595", "187742103",
                     "989224514", "989224515", "1428876930", "1441951564", "187742598", "187742599"]
@@ -46,7 +50,7 @@ def main():
     banner = "data:image/png;base64," + base64.b64encode(
         (ROOT / "engine/report_engine/assets/banner.png").read_bytes()).decode()
     data = {"buildings": buildings, "types": types, "stageLabels": stage_labels(types),
-            "dealStageOrder": DEAL_STAGE_ORDER, "leadStageOrder": LEAD_STAGE_ORDER, "banner": banner}
+            "dealStageOrder": DEAL_STAGE_ORDER, "leadStageOrder": LEAD_STAGE_ORDER, "banner": banner, "sharepoint": SHAREPOINT}
     blob = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
     html = (ROOT / "app/template.html").read_text()
     html = html.replace("__DATA_JSON__", blob).replace("__EXCELJS_SRC__", exceljs).replace("__ENGINE_VERSION__", ENGINE_VERSION)

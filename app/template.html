@@ -63,17 +63,17 @@ td.c{min-width:28ch}
 <main class="band">
   <div class="bar">
     <p id="status" role="status" aria-live="polite">Pick a building and press Pull report. It reads HubSpot with your own connection.</p>
-    <button class="ghost" id="xl" type="button" hidden>Download Excel</button>
+    <span><button class="ghost" id="xl" type="button" hidden>Download Excel</button> <button class="ghost" id="sp" type="button" hidden>Save to SharePoint</button></span>
   </div>
   <div id="out"><div class="empty">No report yet.</div></div>
   <div id="notes"></div>
-  <p class="small">Engine __ENGINE_VERSION__ · rules from the private report-puller repo · HubSpot is read only here; nothing is written back.</p>
+  <p class="small">Engine __ENGINE_VERSION__ · rules from the private report-puller repo · HubSpot is read only here; nothing is written back. Save to SharePoint writes only the report file to the reports folder.</p>
 </main>
 <script src="__EXCELJS_SRC__"></script>
 <script>
 {
 const DATA = __DATA_JSON__;
-const HS = "HubSpot";
+const HS = "HubSpot", MS = "Microsoft 365";
 const ASSIGNMENT = "p46061049_office_projects";
 const CLOSED = "187742598", DEAD = "187742599";
 const $ = s => document.querySelector(s);
@@ -339,23 +339,23 @@ $("#asof").value = today();
 try { const last = localStorage.getItem("rp.building"); if (last && DATA.buildings.some(b => b.hubspot_id === last)) $("#bld").value = last; } catch (e) {}
 const ready = window.claude ? window.claude.use("mcp").then(m => (mcp = m)) : Promise.resolve(null);
 
-const ERR = {
-  needs_reauth: "Your HubSpot connection needs signing in again: claude.ai Settings, Connectors, HubSpot, Reconnect. Then press Pull report again.",
-  server_not_connected: "HubSpot isn't connected for you yet. Add it in claude.ai Settings, Connectors, then press Pull report again.",
-  selection_required: "You have more than one HubSpot connection. Choose one when claude.ai asks, then press Pull report again.",
-  not_in_manifest: "HubSpot access was turned off for this page. Turn it back on from the page's connector settings, then try again.",
-  approval_required: "This page needs your OK to read HubSpot. Press Pull report and choose Allow when asked.",
-  blocked_by_policy: "Reading HubSpot from this page isn't available for your account.",
+const errText = (err, svc, again) => ({
+  needs_reauth: `Your ${svc} connection needs signing in again: claude.ai Settings, Connectors, ${svc}, Reconnect. Then press ${again} again.`,
+  server_not_connected: `${svc} isn't connected for you yet. Add it in claude.ai Settings, Connectors, then press ${again} again.`,
+  selection_required: `You have more than one ${svc} connection. Choose one when claude.ai asks, then press ${again} again.`,
+  not_in_manifest: `${svc} access was turned off for this page. Turn it back on from the page's connector settings, then try again.`,
+  approval_required: `This page needs your OK to use ${svc}. Press ${again} and choose Allow when asked.`,
+  blocked_by_policy: `Using ${svc} from this page isn't available for your account.`,
   held_export: "Connectors can't run on this copy of the page. Open it on claude.ai.",
-  server_unavailable: "HubSpot didn't answer in time. Wait a moment and press Pull report again.",
-  response_too_large: "HubSpot sent back too much at once for this page."
-};
+  server_unavailable: `${svc} didn't answer in time. Wait a moment and press ${again} again.`,
+  response_too_large: `${svc} sent back too much at once for this page.`
+})[err && err.code] || `${again} stopped: ${err && (err.message || err.code) || err}`;
 $("#f").addEventListener("submit", async e => {
   e.preventDefault();
   const b = DATA.buildings.find(x => x.hubspot_id === $("#bld").value), asOf = $("#asof").value || today();
   const cfg = DATA.types[b.assetType];
   try { localStorage.setItem("rp.building", b.hubspot_id); } catch (err) {}
-  $("#go").disabled = true; $("#xl").hidden = true; $("#notes").innerHTML = "";
+  $("#go").disabled = true; $("#xl").hidden = true; $("#sp").hidden = true; $("#notes").innerHTML = "";
   try {
     await ready;
     if (!mcp) { say("This page can't reach your connectors here. Open it on claude.ai while signed in.", true); return; }
@@ -365,9 +365,9 @@ $("#f").addEventListener("submit", async e => {
     renderSheet(current);
     const n = landlordSections(current).reduce((a, s) => a + s.rows.filter(r => !r._hidden).length, 0);
     say(`Done: ${n} rows from ${raw.deals.length} deals and ${raw.leads.length} leads, read live from HubSpot.`);
-    $("#xl").hidden = typeof ExcelJS === "undefined";
+    $("#xl").hidden = $("#sp").hidden = typeof ExcelJS === "undefined";
   } catch (err) {
-    say(ERR[err && err.code] || `The pull stopped: ${err && (err.message || err.code) || err}`, true);
+    say(errText(err, "HubSpot", "Pull report"), true);
   } finally { $("#go").disabled = false; }
 });
 $("#xl").addEventListener("click", async () => {
@@ -376,9 +376,27 @@ $("#xl").addEventListener("click", async () => {
     const dl = window.claude ? await window.claude.use("downloads") : null;
     if (!dl) { say("Downloads aren't available in this view.", true); return; }
     const blob = await excel(current);
-    await dl.save({filename: `${current.building.name} - Activity Report ${current.asOf}.xlsx`.replace(/[\\/:*?"<>|]/g, ""), data: blob});
+    await dl.save({filename: fileName(current), data: blob});
     say("Excel saved.");
   } catch (err) { if (err && err.code !== "declined") say(`Couldn't save the Excel file: ${err.message || err.code || err}`, true); }
+});
+const fileName = rep => `${rep.building.name} - Activity Report ${rep.asOf}.xlsx`.replace(/[\\/:*?"<>|]/g, "");
+const toB64 = async blob => { const u = new Uint8Array(await blob.arrayBuffer()); let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+$("#sp").addEventListener("click", async () => {
+  if (!current || !mcp) return;
+  $("#sp").disabled = true;
+  try {
+    say("Saving the Excel to the SharePoint reports folder…");
+    const blob = await excel(current);
+    const res = await mcp.callTool(MS, "sharepoint_upload_file", {driveId: DATA.sharepoint.driveId, parentItemId: DATA.sharepoint.reportsFolderId, filename: fileName(current), contentBase64: await toB64(blob), conflictBehavior: "rename"}, {cache: false});
+    const text = typeof res.payload === "string" ? res.payload : (res.content || []).map(c => c.text || "").join("\n");
+    const m = text.match(/webUrl:\s*(https:\/\/\S+)/);
+    $("#status").className = "";
+    $("#status").textContent = "Saved to SharePoint. The PDF appears next to it in about a minute. ";
+    if (m) { const a = document.createElement("a"); a.href = m[1]; a.textContent = "Open the Excel"; a.target = "_blank"; a.rel = "noopener"; $("#status").append(a); }
+  } catch (err) {
+    say(errText(err, "Microsoft 365", "Save to SharePoint") + (err && err.code === "tool_error" ? " You may need edit access to the reports folder; ask Chris." : ""), true);
+  } finally { $("#sp").disabled = false; }
 });
 window.__rp = {buildReport, DATA};
 }
