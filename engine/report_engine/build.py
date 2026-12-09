@@ -92,7 +92,7 @@ def _value(rec, col, block, raw, cats, stage_labels):
     v = p.get(prop) if prop else None
     if col in ("name", "leadName", "dealName", "buyer", "tenant") and cats and cats.get("from") == "nameSuffix" and v:
         v = re.split(r"\s+[-–]\s*", v, maxsplit=1)[0].strip()
-    vm = block.get("valueMap", {}).get(col, {})
+    vm = block.get("valueMap", {}).get(col) or block.get("valueMap", {}).get(prop, {})
     return vm.get(v, v)
 
 
@@ -236,7 +236,13 @@ def build_report(building, cfg, raw, as_of, period_days=None):
                     row[c] = _value(r, c, block, raw, cats, labels)
                 for k in (s.get("sort") or []):
                     k = k.lstrip("-")
-                    if k not in row and k != "stageOrder":
+                    if k in ("stageEntered", "stageEnteredDate"):
+                        row[k] = r.get("stageEnteredAt")
+                    elif k in ("createdate", "date") and k not in row:
+                        row[k] = r["properties"].get("hs_createdate") or r["properties"].get("createdate")
+                    elif k in ("closeDate", "closingDate") and k not in row:
+                        row[k] = r["properties"].get(block.get("fieldMap", {}).get(k) or "closedate")
+                    elif k not in row and k != "stageOrder":
                         row[k] = _value(r, k, block, raw, cats, labels) if k in block.get("fieldMap", {}) or k in ("lastActivity",) else r["properties"].get(k)
                 rows.append(row)
                 placed.add(str(r["id"]))

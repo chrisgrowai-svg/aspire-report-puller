@@ -16,3 +16,4 @@ private/
 .env
 sensitive-names.txt
 __pycache__/
+app/dist/
