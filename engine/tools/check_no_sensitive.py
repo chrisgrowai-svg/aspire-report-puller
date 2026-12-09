@@ -3,7 +3,7 @@
 Runs as a git pre-commit hook and in GitHub Actions:
   python3 engine/tools/check_no_sensitive.py            # checks staged files (pre-commit)
   python3 engine/tools/check_no_sensitive.py --all      # checks every tracked file (CI)
-  python3 engine/tools/check_no_sensitive.py --path types/industrial   # any folder, no git needed
+  python3 engine/tools/check_no_sensitive.py --path types/industrial app/x.html   # files or folders, no git needed
 
 Fails if a file:
   1. is in a folder that holds real data (samples, real fixtures, outputs, state, test cases), or
@@ -34,10 +34,15 @@ SKIP_SCAN = {"engine/tools/check_no_sensitive.py"}
 
 def files(all_files):
     if "--path" in sys.argv:  # no git needed: scan a folder, skipping what .gitignore would skip
-        root = Path(sys.argv[sys.argv.index("--path") + 1])
         skip = re.compile(r"(^|/)(samples|fixtures/real|output|state|__pycache__)(/|$)|(^|/)tests/cases\.json$")
-        return [str(p) for p in root.rglob("*") if p.is_file() and not skip.search(str(p))
-                and p.suffix.lower() not in REPORT_EXT]
+        out = []
+        for arg in sys.argv[sys.argv.index("--path") + 1:]:  # one or more files or folders
+            root = Path(arg)
+            if not root.exists():
+                sys.exit(f"--path: {arg} does not exist")
+            found = [root] if root.is_file() else [p for p in root.rglob("*") if p.is_file()]
+            out += [str(p) for p in found if not skip.search(str(p)) and p.suffix.lower() not in REPORT_EXT]
+        return out
     cmd = ["git", "ls-files"] if all_files else ["git", "diff", "--cached", "--name-only", "--diff-filter=ACMR"]
     return [f for f in subprocess.run(cmd, capture_output=True, text=True, check=True).stdout.splitlines() if f]
 

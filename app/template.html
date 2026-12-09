@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activity Report Puller</title>
+<meta name="claude:search" content="A tool for pulling a landlord activity report for one commercial building. Pick a building and a date, press Pull report, and the page reads live CRM deals and leads with your own connection, shows the report in a teal-and-grey table layout, and lets you download it as an Excel workbook. Also called a leasing update or pipeline report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a working tool for brokers, calm and exact.
+   IDEA: the landlord report itself, live: the page's main picture is the report sheet.
+   PICTURE: the report in Chris's layout (banner, title, teal section bars, grey headers).
+   COLOUR and TYPE: Aspire Brand Teal #216974 for UI, Dark Teal #0A4049 for the sheet bars, Bold Orange for the one action; Raleway for UI, Calibri on the sheet.
+   LAYOUT: a slim control bar on top, the sheet below; broker notes after the sheet. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1416);--ink:light-dark(#111a1c,#e8eeef);--muted:light-dark(#4d5a5d,#a9b6b8);--line:light-dark(#BBBCBC,#3a4446);--teal:#216974;--dark:#0A4049;--orange:#FF6B00;--sheet:light-dark(#ffffff,#161d1f);--head:light-dark(#D9D9D9,#2b3436)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Raleway,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
+header.band{background:var(--teal);color:#fff;padding-block:18px}
+header h1{margin:0 0 12px;font-size:clamp(24px,3vw,32px);line-height:1.1;font-weight:700}
+form{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+label{display:grid;gap:4px;font-size:14px;font-weight:500}
+select,input{font:16px Raleway,system-ui,sans-serif;min-height:44px;padding:8px 10px;border-radius:6px;border:1px solid #ffffff55;background:#fff;color:#111a1c}
+select{min-width:min(320px,80vw)}
+button{font:700 16px Raleway,system-ui,sans-serif;min-height:44px;padding:8px 18px;border-radius:6px;border:0;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.go{background:var(--orange);color:#fff}
+.go[disabled]{opacity:.6;cursor:progress}
+.ghost{background:transparent;color:var(--teal);border:2px solid var(--teal)}
+#status{margin:0;min-height:1.5em;color:var(--muted)}
+#status.err{color:#b3261e;font-weight:700}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sheet{background:var(--sheet);border:1px solid var(--line);padding:18px;font-family:Calibri,Carlito,"Segoe UI",sans-serif;font-size:14px;max-width:1500px}
+.sheet img{width:350px;max-width:100%;height:auto;display:block}
+.sheet h2{font-size:21px;margin:10px 0 2px}
+.asof{margin:0 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin-bottom:16px}
+caption{background:var(--dark);color:#fff;font-weight:700;text-align:left;padding:4px 8px}
+th{background:var(--head);text-align:left;font-weight:700}
+th,td{border:1px solid var(--line);padding:4px 8px;vertical-align:top;white-space:pre-line}
+td.c{min-width:28ch}
+.empty{color:var(--muted);text-align:center;padding:48px 16px;border:1px dashed var(--line)}
+.notes{max-width:1500px;margin-top:20px;border-left:4px solid var(--orange);padding:4px 16px}
+.notes h3{margin:4px 0 8px;font-size:18px}
+.notes li{margin-bottom:4px}
+.small{font-size:13px;color:var(--muted)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const t=c.closest('table');const h=t.tHead&&t.tHead.rows[0];c.dataset.l=(h&&h.cells[i]?.textContent)||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+  <h1>Activity report puller</h1>
+  <form id="f">
+    <label>Building<select id="bld" required></select></label>
+    <label>As of<input id="asof" type="date" required></label>
+    <button class="go" id="go" type="submit">Pull report</button>
+  </form>
+</header>
+<main class="band">
+  <div class="bar">
+    <p id="status" role="status" aria-live="polite">Pick a building and press Pull report. It reads HubSpot with your own connection.</p>
+    <span><button class="ghost" id="xl" type="button" hidden>Download Excel</button> <button class="ghost" id="sp" type="button" hidden>Save to SharePoint</button></span>
+  </div>
+  <div id="out"><div class="empty">No report yet.</div></div>
+  <div id="notes"></div>
+  <p class="small">Engine __ENGINE_VERSION__ · rules from the private report-puller repo · HubSpot is read only here; nothing is written back. Save to SharePoint writes only the report file to the reports folder.</p>
+</main>
+<script src="__EXCELJS_SRC__"></script>
+<script>
+{
+const DATA = __DATA_JSON__;
+const HS = "HubSpot", MS = "Microsoft 365";
+const ASSIGNMENT = "p46061049_office_projects";
+const CLOSED = "187742598", DEAD = "187742599";
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const keys = m => Array.isArray(m) ? m : Object.keys(m || {});
+const LABELS = {dealName:"Deal Name",leadName:"Lead Name",name:"Lead Name",sizeRange:"Size Range",leadSizeRange:"Size Range",transactionType:"Transaction Type",suite:"Suite",sf:"Square Feet",contact:"Contact",comment:"Comments",comments:"Comments",stage:"Stage",source:"Source",leadSource:"Source",lastActivity:"Latest Activity",use:"Intended Use",saleOrLease:"Sale / Lease",closeDate:"Close Date",closingDate:"Scheduled Closing",date:"Date",tenant:"Tenant",dealType:"Deal Type"};
+const label = (k, s) => (s.columnLabels || {})[k] || LABELS[k] || k.replace(/(?!^)([A-Z])/g, m => " " + m).replace(/^./, c => c.toUpperCase());
+
+/* ---------- dates ---------- */
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+const dayOf = v => { if (!v) return null; const s = String(v); if (/^\d+$/.test(s)) return new Date(+s).toISOString().slice(0,10); return s.slice(0,10); };
+const addDays = (iso, n) => { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0,10); };
+const longDate = iso => new Date(iso + "T12:00:00").toLocaleDateString("en-US", {month:"long", day:"numeric", year:"numeric"});
+
+/* ---------- report builder (port of engine/report_engine/build.py) ---------- */
+function splitGroup(p, split) {
+  if (!split) return null;
+  const v = String(p[split.property] || "").trim();
+  for (const [g, vals] of Object.entries(split.groups)) if (vals.includes(v)) return g;
+  return split.unknownGoesTo || "flag";
+}
+function useOf(name, cats) {
+  if (!cats) return null;
+  if (cats.from === "nameSuffix" || cats.source === "nameSuffix") {
+    const m = String(name || "").split(/\s+[-–]\s*/);
+    if (m.length >= 2 && m.slice(1).join(" - ").trim()) { const s = m.slice(1).join(" - ").trim(); return s.replace(/\s*(developer|buyer|user)\s*$/i, "").trim() || s; }
+    return null;
+  }
+  const low = String(name || "").toLowerCase();
+  for (const [g, words] of Object.entries(cats.map || {})) if (words.some(w => low.includes(w))) return g;
+  return null;
+}
+function fmtSize(v) {
+  if (v == null || v === "") return v;
+  const s = String(v).replace(/^\s*up to\s*/i, "");
+  const nums = s.match(/\d[\d,]*(?:\.\d+)?/g);
+  if (!nums || nums.length > 2) return v;
+  return nums.map(n => Math.round(parseFloat(n.replace(/,/g, ""))).toLocaleString("en-US")).join(" - ");
+}
+function value(rec, col, block, cats) {
+  const p = rec.properties;
+  if (col === "stage") { const sid = p.dealstage || p.hs_pipeline_stage; return (DATA.stageLabels[sid] || sid || "").trim(); }
+  if (col === "contact") { const c = rec.contact || {}; return [c.name, c.company].filter(Boolean).join("\n") || null; }
+  if (col === "comment" || col === "comments") { const prop = (block.fieldMap || {})[col]; return prop ? p[prop] || null : null; }
+  if (col === "lastActivity") return dayOf(p.notes_last_updated || p.hs_lastmodifieddate);
+  if (col === "use") return useOf(p.dealname || p.hs_lead_name, cats);
+  if (col === "saleOrLease") return rec._group;
+  const prop = (block.fieldMap || {})[col];
+  let v = prop ? p[prop] : null;
+  if (["name","leadName","dealName","buyer","tenant"].includes(col) && cats && cats.from === "nameSuffix" && v) v = v.split(/\s+[-–]\s*/)[0].trim();
+  if (/date|expiration|commencement/i.test(col) && v) v = dayOf(v);
+  const vm = (block.valueMap || {})[col] || (block.valueMap || {})[prop] || {};
+  return v in vm ? vm[v] : (v === "" ? null : v);
+}
+function sortValue(row, rec, k, block, order) {
+  if (k === "stageOrder") { const i = order.indexOf(rec._stage); return i < 0 ? 999 : i; }
+  if (k === "stageEntered" || k === "stageEnteredDate") return rec.stageEnteredAt || null;
+  if (k === "lastActivity") return rec.properties.notes_last_updated || rec.properties.hs_lastmodifieddate || null;
+  if (k === "createdate" || k === "date") return rec.properties.hs_createdate || rec.properties.createdate || null;
+  if (k === "closeDate" || k === "closingDate") { const prop = (block.fieldMap || {})[k] || "closedate"; return rec.properties[prop] || null; }
+  if (k in row) return row[k];
+  const prop = (block.fieldMap || {})[k];
+  return rec.properties[prop || k] ?? null;
+}
+function sortRows(items, sortKeys, block, order) {
+  for (const raw of [...(sortKeys || [])].reverse()) {
+    const desc = raw.startsWith("-"), k = raw.replace(/^-/, "");
+    items.sort((a, b) => {
+      let x = sortValue(a.row, a.rec, k, block, order), y = sortValue(b.row, b.rec, k, block, order);
+      if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
+      if (typeof x === "string") { x = x.toLowerCase(); y = String(y).toLowerCase(); }
+      const c = x < y ? -1 : x > y ? 1 : 0;
+      return desc ? -c : c;
+    });
+  }
+  return items;
+}
+function inPeriod(rec, period, start, end) {
+  if (!period || period === "open") return true;
+  const p = rec.properties;
+  const d = dayOf({changedInPeriod: rec.stageEnteredAt, closedInPeriod: p.closedate, createdInPeriod: p.hs_createdate || p.createdate}[period]);
+  return d != null && d >= start && d <= end;
+}
+function buildReport(b, cfg, raw, asOf) {
+  const dc = cfg.deals || {}, lc = cfg.leads || {}, cats = cfg.categories;
+  const days = (cfg.outlook || {}).lookbackDays || 30;
+  const start = addDays(asOf, -days), end = asOf;
+  const layout = Object.assign({hideEmptySections: true, blankText: "TBD"}, cfg.layout || {});
+  const ignore = new Set(keys(dc.ignorePipelines)), pipes = new Set(keys(dc.pipelines));
+  const deals = raw.deals.filter(d => !ignore.has(d.properties.pipeline) && (!pipes.size || pipes.has(d.properties.pipeline)))
+    .map(d => Object.assign({}, d, {_stage: d.properties.dealstage, _group: splitGroup(d.properties, dc.split)}));
+  const exclude = new Set(keys(lc.excludeStages)), countOnly = new Set(keys(lc.countOnlyStages)), listed = new Set(keys(lc.listStages)), hidden = new Set(keys(lc.hiddenStages));
+  const lpipes = new Set(keys(lc.pipelines));
+  let leads = lc.include === false ? [] : raw.leads.filter(l => !exclude.has(l.properties.hs_pipeline_stage) && (!lpipes.size || lpipes.has(l.properties.hs_pipeline)))
+    .map(l => Object.assign({}, l, {_stage: l.properties.hs_pipeline_stage}));
+  if (lc.dedupeBy) {
+    const best = new Map();
+    for (const l of leads) { const k = l.properties[lc.dedupeBy] || "_none_" + l.id; const r = DATA.leadStageOrder.indexOf(l._stage); if (!best.has(k) || r > best.get(k)[0]) best.set(k, [r, l]); }
+    leads = [...best.values()].map(x => x[1]);
+  }
+  const leadCounts = {};
+  for (const l of leads) if (countOnly.has(l._stage)) { const t = (DATA.stageLabels[l._stage] || l._stage).trim(); leadCounts[t] = (leadCounts[t] || 0) + 1; }
+  const listedLeads = leads.filter(l => !countOnly.has(l._stage) && (!listed.size || listed.has(l._stage) || hidden.has(l._stage)));
+
+  const rep = {schema: "activity-report/1", building: b, type: cfg.type, configVersion: cfg.version, configStatus: cfg.status,
+    asOf: end, period: {start, end}, title: `${b.name} – Activity Report`, layout, sections: [], totals: [], leadCountsOnly: leadCounts, dataGaps: [], checks: []};
+  if ((dc.split || {}).unknownGoesTo === "flag")
+    for (const d of deals) if (d._group === "flag") rep.dataGaps.push({name: d.properties.dealname, issue: `${dc.split.property} is blank, so sale vs lease is unknown`});
+  const placed = new Set();
+  for (const s of cfg.sections || []) {
+    const sec = {id: s.id, title: s.title, source: s.source, audience: s.audience || "landlord", columns: (s.columns || []).map(k => ({key: k, label: label(k, s)})), rows: []};
+    if (s.source === "deals" || s.source === "leads") {
+      const recs = s.source === "deals" ? deals : listedLeads, block = s.source === "deals" ? dc : lc;
+      const order = s.source === "deals" ? DATA.dealStageOrder : DATA.leadStageOrder;
+      const stages = new Set(keys(s.stages));
+      const from = s.lookbackDays ? addDays(end, -s.lookbackDays) : start;
+      const pick = recs.filter(r => (!stages.size || stages.has(r._stage)) && (!s.splitGroup || r._group === s.splitGroup) && inPeriod(r, s.period, from, end));
+      let items = pick.map(r => {
+        const row = {_id: String(r.id), _stage: r._stage};
+        if (s.source === "leads" && hidden.has(r._stage)) row._hidden = true;
+        for (const c of s.columns || []) row[c] = value(r, c, block, cats);
+        if (cfg.cells) {
+          for (const k of ["sizeRange", "leadSizeRange", "sf"]) if (k in row) row[k] = fmtSize(row[k]);
+          if (cfg.cells.suiteNA && ["NA", "N/A"].includes(String(row.suite || "").trim().toUpperCase())) row.suite = cfg.cells.suiteNA;
+          if (cfg.cells.renewalSizeRangeEqualsSf && String(r.properties.transaction_type_2 || "").toLowerCase() === "renewal" && row.sf && "sizeRange" in row) row.sizeRange = row.sf;
+        }
+        placed.add(String(r.id));
+        return {row, rec: r};
+      });
+      items = sortRows(items, s.sort, block, order);
+      if (s.maxRows) items = items.slice(0, s.maxRows);
+      sec.rows = items.map(i => i.row);
+    }
+    rep.sections.push(sec);
+  }
+  const byId = Object.fromEntries(rep.sections.map(s => [s.id, s]));
+  for (const t of cfg.totals || []) {
+    const rows = (byId[t.from] || {}).rows || [];
+    const v = t.count ? rows.length : rows.reduce((a, r) => a + (parseFloat(String(r[t.sum] || 0).replace(/,/g, "")) || 0), 0);
+    rep.totals.push({id: t.id, label: t.label || t.id, value: v});
+  }
+  for (const d of deals) if (!placed.has(String(d.id)) && d._stage !== CLOSED && d._stage !== DEAD)
+    rep.checks.push(`Open deal "${d.properties.dealname}" in stage "${(DATA.stageLabels[d._stage] || d._stage).trim()}" fits no section.`);
+  return rep;
+}
+const landlordSections = rep => rep.sections.filter(s => s.audience === "landlord" && (s.source === "deals" || s.source === "leads"));
+
+/* ---------- HubSpot (viewer's own connector, read only) ---------- */
+let mcp = null;
+const say = (t, err) => { const s = $("#status"); s.textContent = t; s.className = err ? "err" : ""; };
+const payload = r => r && (r.payload !== undefined ? r.payload : r);
+async function hs(tool, input) { return payload(await mcp.callTool(HS, tool, input, {cache: false})); }
+async function searchAll(objectType, assocType, id, properties) {
+  const out = []; let offset = 0;
+  for (let page = 0; page < 20; page++) {
+    const res = await hs("search_crm_objects", {objectType, properties, limit: 200, offset,
+      filterGroups: [{associatedWith: [{objectType: assocType, operator: "EQUAL", objectIdValues: [Number(id)]}]}]});
+    const got = res.results || [];
+    out.push(...got);
+    offset += got.length;
+    if (!got.length || offset >= (res.total || 0)) break;
+  }
+  return out;
+}
+async function pool(items, n, fn) {
+  let i = 0; const run = async () => { while (i < items.length) { const k = i++; await fn(items[k], k); } };
+  await Promise.all(Array.from({length: Math.min(n, items.length)}, run));
+}
+const personName = p => [p.firstname, p.lastname].filter(Boolean).join(" ") || null;
+async function fetchRaw(b, cfg) {
+  const dp = [...new Set([...(cfg.deals.properties || []), ...Object.values(cfg.deals.fieldMap || {}), "dealname", "dealstage", "pipeline", "closedate", "notes_last_updated", "hs_v2_date_entered_current_stage", "hs_lastmodifieddate", "outside_broker", "transaction_type_2"])];
+  const lp = [...new Set([...((cfg.leads || {}).properties || []), ...Object.values((cfg.leads || {}).fieldMap || {}), "hs_lead_name", "hs_pipeline", "hs_pipeline_stage", "hs_createdate", "hs_primary_contact_id"])];
+  say("Reading deals from HubSpot…");
+  const deals = await searchAll("DEAL", ASSIGNMENT, b.hubspot_id, dp);
+  say(`Found ${deals.length} deals. Reading leads…`);
+  const leads = (cfg.leads || {}).include === false ? [] : await searchAll("LEAD", ASSIGNMENT, b.hubspot_id, lp);
+  const shown = deals.filter(d => !keys(cfg.deals.ignorePipelines).includes(d.properties.pipeline));
+  let done = 0; const total = shown.length + leads.length;
+  const tick = () => say(`Found ${deals.length} deals and ${leads.length} leads. Looking up contacts ${++done} of ${total}…`);
+  await pool(shown, 4, async d => {
+    try {
+      const [cs, fs] = await Promise.all([
+        hs("search_crm_objects", {objectType: "CONTACT", properties: ["firstname", "lastname", "company"], limit: 5, filterGroups: [{associatedWith: [{objectType: "deals", operator: "EQUAL", objectIdValues: [Number(d.id)]}]}]}),
+        hs("search_crm_objects", {objectType: "COMPANY", properties: ["name"], limit: 5, filterGroups: [{associatedWith: [{objectType: "deals", operator: "EQUAL", objectIdValues: [Number(d.id)]}]}]})]);
+      const c = (cs.results || [])[0], f = (fs.results || [])[0];
+      const name = c ? personName(c.properties) : null, company = (f && f.properties.name) || (c && c.properties.company) || d.properties.outside_broker || null;
+      d.contact = name || company ? {name, company} : null;
+    } catch (e) { d.contact = null; }
+    tick();
+  });
+  const ids = [...new Set(leads.map(l => l.properties.hs_primary_contact_id).filter(Boolean))];
+  const people = {};
+  for (let i = 0; i < ids.length; i += 100) {
+    const res = await hs("get_crm_objects", {objectType: "CONTACT", objectIds: ids.slice(i, i + 100).map(Number), properties: ["firstname", "lastname", "company"]});
+    for (const c of (res.results || res || [])) people[String(c.id)] = c.properties || {};
+  }
+  await pool(leads, 4, async l => {
+    const cid = l.properties.hs_primary_contact_id, p = people[cid];
+    let company = p ? p.company : null;
+    if (cid && !company) {
+      try { const fs = await hs("search_crm_objects", {objectType: "COMPANY", properties: ["name"], limit: 1, filterGroups: [{associatedWith: [{objectType: "contacts", operator: "EQUAL", objectIdValues: [Number(cid)]}]}]}); company = ((fs.results || [])[0] || {properties: {}}).properties.name || null; } catch (e) {}
+    }
+    const name = p ? personName(p) : null;
+    l.contact = name || company ? {name, company} : null;
+    tick();
+  });
+  const wrap = r => ({id: String(r.id), properties: Object.fromEntries(Object.entries(r.properties || {}).map(([k, v]) => [k, v == null ? "" : String(v)])), contact: r.contact || null, stageEnteredAt: (r.properties || {}).hs_v2_date_entered_current_stage || null});
+  return {deals: deals.map(wrap), leads: leads.map(wrap)};
+}
+
+/* ---------- on-screen view ---------- */
+function renderSheet(rep) {
+  const blank = rep.layout.blankText || "TBD";
+  const secs = landlordSections(rep).filter(s => !rep.layout.hideEmptySections || s.rows.some(r => !r._hidden));
+  const body = secs.map(s => `<div class="scroll"><table class="stack"><caption>${esc(s.title)}</caption><thead><tr>${s.columns.map(c => `<th>${esc(c.label)}</th>`).join("")}</tr></thead><tbody>${
+    s.rows.filter(r => !r._hidden).map(r => `<tr>${s.columns.map(c => `<td${/comment/.test(c.key) ? ' class="c"' : ""}>${esc(r[c.key] == null || r[c.key] === "" ? blank : r[c.key])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`).join("");
+  $("#out").innerHTML = `<div class="sheet"><img alt="Aspire banner" src="${DATA.banner}"><h2>${esc(rep.title)}</h2><p class="asof">All active deals as of: ${esc(longDate(rep.asOf))}</p>${body || '<p>No active deals or leads for this building.</p>'}</div>`;
+  const notes = [];
+  for (const s of rep.sections.filter(s => s.audience === "broker" && s.rows.length)) notes.push(`<li><b>${esc(s.title)}:</b> ${s.rows.map(r => esc(r.dealName || r.tenant || r.name || r._id) + (r.stage ? " (" + esc(r.stage) + ")" : "")).join(", ")}</li>`);
+  for (const g of rep.dataGaps) notes.push(`<li>${esc(g.name)}: ${esc(g.issue)}</li>`);
+  for (const c of rep.checks) notes.push(`<li>${esc(c)}</li>`);
+  for (const [k, v] of Object.entries(rep.leadCountsOnly)) notes.push(`<li>${esc(k)} leads (count only): ${esc(v)}</li>`);
+  if (rep.configStatus && !/approved/i.test(rep.configStatus)) notes.push(`<li>The ${esc(rep.type)} rules are still a draft (version ${esc(rep.configVersion)}). Check the report before sending.</li>`);
+  $("#notes").innerHTML = notes.length ? `<div class="notes"><h3>For you, not the landlord</h3><ul>${notes.join("")}</ul></div>` : "";
+}
+
+/* ---------- Excel (same layout as engine/report_engine/render_xlsx.py) ---------- */
+const WIDTHS = {dealName:30,leadName:30,name:30,buyer:30,tenant:30,contact:30,comment:90,comments:90,sizeRange:20,transactionType:22,suite:25,sf:18,stage:25,source:18};
+async function excel(rep) {
+  const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet("Activity Report", {pageSetup: {orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0}});
+  const secs = landlordSections(rep).filter(s => !rep.layout.hideEmptySections || s.rows.some(r => !r._hidden));
+  const width = Math.max(7, ...secs.map(s => s.columns.length));
+  const img = wb.addImage({base64: DATA.banner, extension: "png"});
+  ws.addImage(img, {tl: {col: 0, row: 0}, ext: {width: 350, height: 50}});
+  [[1, 20.1], [2, 20.1], [3, 5.1], [4, 21]].forEach(([r, h]) => ws.getRow(r).height = h);
+  ws.getCell(4, 1).value = rep.title; ws.getCell(4, 1).font = {name: "Calibri", size: 16, bold: true}; ws.mergeCells(4, 1, 4, width);
+  ws.getCell(5, 1).value = `All active deals as of: ${longDate(rep.asOf)}`; ws.getCell(5, 1).font = {name: "Calibri", size: 11}; ws.mergeCells(5, 1, 5, width);
+  const box = {style: "thin", color: {argb: "FFBFBFBF"}}, border = {top: box, left: box, bottom: box, right: box};
+  const colW = {}; let row = 6;
+  for (const s of secs) {
+    const n = Math.max(1, s.columns.length);
+    ws.getCell(row, 1).value = s.title;
+    for (let i = 1; i <= n; i++) ws.getCell(row, i).fill = {type: "pattern", pattern: "solid", fgColor: {argb: "FF0A4049"}};
+    ws.getCell(row, 1).font = {name: "Calibri", size: 11, bold: true, color: {argb: "FFFFFFFF"}};
+    ws.mergeCells(row, 1, row, n); row++;
+    s.columns.forEach((c, i) => { const h = ws.getCell(row, i + 1); h.value = c.label; h.font = {name: "Calibri", size: 11, bold: true}; h.fill = {type: "pattern", pattern: "solid", fgColor: {argb: "FFD9D9D9"}}; h.border = border; colW[i + 1] = Math.max(colW[i + 1] || 0, WIDTHS[c.key] || 20); });
+    row++;
+    for (const r of s.rows) {
+      if (r._hidden) ws.getRow(row).hidden = true;
+      s.columns.forEach((c, i) => { const v = r[c.key]; const cell = ws.getCell(row, i + 1); cell.value = v == null || v === "" ? rep.layout.blankText : v; cell.font = {name: "Calibri", size: 11}; cell.alignment = {wrapText: true, vertical: "top"}; cell.border = border; });
+      row++;
+    }
+    row++;
+  }
+  for (const [i, w] of Object.entries(colW)) ws.getColumn(+i).width = w;
+  return new Blob([await wb.xlsx.writeBuffer()]);
+}
+
+/* ---------- wiring ---------- */
+let current = null;
+$("#bld").innerHTML = DATA.buildings.map(b => `<option value="${esc(b.hubspot_id)}">${esc(b.name)} (${esc(b.assetType)})</option>`).join("");
+$("#asof").value = today();
+try { const last = localStorage.getItem("rp.building"); if (last && DATA.buildings.some(b => b.hubspot_id === last)) $("#bld").value = last; } catch (e) {}
+const ready = window.claude ? window.claude.use("mcp").then(m => (mcp = m)) : Promise.resolve(null);
+
+const errText = (err, svc, again) => ({
+  needs_reauth: `Your ${svc} connection needs signing in again: claude.ai Settings, Connectors, ${svc}, Reconnect. Then press ${again} again.`,
+  server_not_connected: `${svc} isn't connected for you yet. Add it in claude.ai Settings, Connectors, then press ${again} again.`,
+  selection_required: `You have more than one ${svc} connection. Choose one when claude.ai asks, then press ${again} again.`,
+  not_in_manifest: `${svc} access was turned off for this page. Turn it back on from the page's connector settings, then try again.`,
+  approval_required: `This page needs your OK to use ${svc}. Press ${again} and choose Allow when asked.`,
+  blocked_by_policy: `Using ${svc} from this page isn't available for your account.`,
+  held_export: "Connectors can't run on this copy of the page. Open it on claude.ai.",
+  server_unavailable: `${svc} didn't answer in time. Wait a moment and press ${again} again.`,
+  response_too_large: `${svc} sent back too much at once for this page.`
+})[err && err.code] || `${again} stopped: ${err && (err.message || err.code) || err}`;
+$("#f").addEventListener("submit", async e => {
+  e.preventDefault();
+  const b = DATA.buildings.find(x => x.hubspot_id === $("#bld").value), asOf = $("#asof").value || today();
+  const cfg = DATA.types[b.assetType];
+  try { localStorage.setItem("rp.building", b.hubspot_id); } catch (err) {}
+  $("#go").disabled = true; $("#xl").hidden = true; $("#sp").hidden = true; $("#notes").innerHTML = "";
+  try {
+    await ready;
+    if (!mcp) { say("This page can't reach your connectors here. Open it on claude.ai while signed in.", true); return; }
+    if (!cfg) { say(`No rules yet for ${b.assetType}.`, true); return; }
+    const raw = await fetchRaw(b, cfg);
+    current = buildReport(b, cfg, raw, asOf);
+    renderSheet(current);
+    const n = landlordSections(current).reduce((a, s) => a + s.rows.filter(r => !r._hidden).length, 0);
+    say(`Done: ${n} rows from ${raw.deals.length} deals and ${raw.leads.length} leads, read live from HubSpot.`);
+    $("#xl").hidden = $("#sp").hidden = typeof ExcelJS === "undefined";
+  } catch (err) {
+    say(errText(err, "HubSpot", "Pull report"), true);
+  } finally { $("#go").disabled = false; }
+});
+$("#xl").addEventListener("click", async () => {
+  if (!current) return;
+  try {
+    const dl = window.claude ? await window.claude.use("downloads") : null;
+    if (!dl) { say("Downloads aren't available in this view.", true); return; }
+    const blob = await excel(current);
+    await dl.save({filename: fileName(current), data: blob});
+    say("Excel saved.");
+  } catch (err) { if (err && err.code !== "declined") say(`Couldn't save the Excel file: ${err.message || err.code || err}`, true); }
+});
+const fileName = rep => `${rep.building.name} - Activity Report ${rep.asOf}.xlsx`.replace(/[\\/:*?"<>|]/g, "");
+const toB64 = async blob => { const u = new Uint8Array(await blob.arrayBuffer()); let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+$("#sp").addEventListener("click", async () => {
+  if (!current || !mcp) return;
+  $("#sp").disabled = true;
+  try {
+    say("Saving the Excel to the SharePoint reports folder…");
+    const blob = await excel(current);
+    const res = await mcp.callTool(MS, "sharepoint_upload_file", {driveId: DATA.sharepoint.driveId, parentItemId: DATA.sharepoint.reportsFolderId, filename: fileName(current), contentBase64: await toB64(blob), conflictBehavior: "rename"}, {cache: false});
+    const text = typeof res.payload === "string" ? res.payload : (res.content || []).map(c => c.text || "").join("\n");
+    const m = text.match(/webUrl:\s*(https:\/\/\S+)/);
+    $("#status").className = "";
+    $("#status").textContent = "Saved to SharePoint. The PDF appears next to it in about a minute. ";
+    if (m) { const a = document.createElement("a"); a.href = m[1]; a.textContent = "Open the Excel"; a.target = "_blank"; a.rel = "noopener"; $("#status").append(a); }
+  } catch (err) {
+    say(errText(err, "Microsoft 365", "Save to SharePoint") + (err && err.code === "tool_error" ? " You may need edit access to the reports folder; ask Chris." : ""), true);
+  } finally { $("#sp").disabled = false; }
+});
+window.__rp = {buildReport, DATA};
+}
+</script>
+</body>
+</html>
