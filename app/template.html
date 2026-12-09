@@ -80,7 +80,7 @@ const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const keys = m => Array.isArray(m) ? m : Object.keys(m || {});
 const LABELS = {dealName:"Deal Name",leadName:"Lead Name",name:"Lead Name",sizeRange:"Size Range",leadSizeRange:"Size Range",transactionType:"Transaction Type",suite:"Suite",sf:"Square Feet",contact:"Contact",comment:"Comments",comments:"Comments",stage:"Stage",source:"Source",leadSource:"Source",lastActivity:"Latest Activity",use:"Intended Use",saleOrLease:"Sale / Lease",closeDate:"Close Date",closingDate:"Scheduled Closing",date:"Date",tenant:"Tenant",dealType:"Deal Type"};
-const label = (k, s) => (s.columnLabels || {})[k] || LABELS[k] || k.replace(/(?!^)([A-Z])/g, " $1").replace(/^./, c => c.toUpperCase());
+const label = (k, s) => (s.columnLabels || {})[k] || LABELS[k] || k.replace(/(?!^)([A-Z])/g, m => " " + m).replace(/^./, c => c.toUpperCase());
 
 /* ---------- dates ---------- */
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
