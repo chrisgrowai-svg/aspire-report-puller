@@ -1,0 +1,90 @@
+{
+  "_note": "Building registry. Source: HubSpot custom object Assignments (p46061049_office_projects). First 10 buildings chosen by Chris on 2026-12-09, two per property type (office, retail, land, industrial, office condo), to set the rules for each type. More buildings get added when Chris sends the full list.",
+  "source": {
+    "hubspot_object": "p46061049_office_projects",
+    "name_property": "office_project_name",
+    "type_property": "product_type_2"
+  },
+  "buildings": [
+    {
+      "hubspot_id": "14071777200",
+      "name": "Chasewood Technology Park",
+      "assetType": "office",
+      "hubspotProductType": "Office",
+      "assignment": "For Lease",
+      "address": "20329 - 20445 State Highway 249"
+    },
+    {
+      "hubspot_id": "14091984003",
+      "name": "One Westchase Center",
+      "assetType": "office",
+      "hubspotProductType": "Office",
+      "assignment": "For Lease",
+      "address": "10777 Westheimer Road"
+    },
+    {
+      "hubspot_id": "49093269885",
+      "name": "Woodson's Reserve",
+      "assetType": "retail",
+      "hubspotProductType": "Retail",
+      "assignment": "For Lease",
+      "address": "4095 - 4107 Woodson's Centre Drive, Spring, Texas 77386"
+    },
+    {
+      "hubspot_id": "21702027832",
+      "name": "Cypresswood Shopping Center",
+      "assetType": "retail",
+      "hubspotProductType": "Retail",
+      "assignment": "For Lease",
+      "address": "25819 Cypresswood Drive"
+    },
+    {
+      "hubspot_id": "62285542690",
+      "name": "21617 FM 1093 Land",
+      "assetType": "land",
+      "hubspotProductType": "Land",
+      "assignment": "For Sale",
+      "address": "21617 FM 1093 Richmond, Texas 77407"
+    },
+    {
+      "hubspot_id": "62297850149",
+      "name": "SWC Peek Rd Land",
+      "assetType": "land",
+      "hubspotProductType": "Land",
+      "assignment": "For Sale",
+      "address": "S Peek Rd & Park Westheimer Road"
+    },
+    {
+      "hubspot_id": "65327848885",
+      "name": "12338 Spring Cypress Road",
+      "assetType": "industrial",
+      "hubspotProductType": "Industrial / Flex",
+      "assignment": "For Lease",
+      "address": "12338 Spring Cypress Road"
+    },
+    {
+      "hubspot_id": "63279659356",
+      "name": "2883 Old Chocolate Bayou Road",
+      "assetType": "industrial",
+      "hubspotProductType": "Industrial / Flex",
+      "assignment": "For Lease",
+      "address": "2883 Old Chocolate Bayou Road"
+    },
+    {
+      "hubspot_id": "56693562478",
+      "name": "Sierra Vista Office Condos",
+      "assetType": "office-condo",
+      "hubspotProductType": "Office Condo",
+      "assignment": "For Sale & Lease",
+      "address": "Iowa Colony, Texas 77583"
+    },
+    {
+      "hubspot_id": "21681901977",
+      "name": "Magnolia Office Park",
+      "assetType": "office-condo",
+      "hubspotProductType": "Office Condo",
+      "assignment": "For Sale & Lease",
+      "address": "31300 - 31368 Nichols Sawmill Road"
+    }
+  ]
+}

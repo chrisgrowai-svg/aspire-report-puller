@@ -1,0 +1,387 @@
+{
+  "type": "office-condo",
+  "version": 2,
+  "status": "DRAFT",
+  "appliesTo": {
+    "product_type_2": [
+      "Office Condo"
+    ],
+    "assignment_type": [
+      "For Sale & Lease",
+      "For Sale",
+      "For Lease"
+    ]
+  },
+  "deals": {
+    "pipelines": {
+      "102806171": "Active & Closed Deals"
+    },
+    "ignorePipelines": {
+      "674581786": "Cold Calling - Existing Assignments",
+      "905081427": "MRR"
+    },
+    "properties": [
+      "brokered_or_direct",
+      "closedate",
+      "closing_date__estimated_",
+      "dealname",
+      "dealstage",
+      "hubspot_owner_id",
+      "lease_term",
+      "notes_last_updated",
+      "requirement_rental_rate",
+      "requirement_size",
+      "square_feet",
+      "suite___unit",
+      "transaction_type_2",
+      "transaction_value",
+      "type_of_deal"
+    ],
+    "fieldMap": {
+      "dealName": "dealname",
+      "sizeRange": "requirement_size",
+      "transactionType": "transaction_type_2",
+      "suite": "suite___unit",
+      "sf": "square_feet",
+      "contact": "primaryContact.name+company",
+      "closingDate": "closing_date__estimated_",
+      "closeDate": "closedate",
+      "price": "transaction_value"
+    },
+    "split": {
+      "property": "transaction_type_2",
+      "groups": {
+        "sale": [
+          "Sale"
+        ],
+        "lease": [
+          "New",
+          "Renewal",
+          "Expansion",
+          "Downsize"
+        ]
+      },
+      "unknownGoesTo": "flag"
+    },
+    "staleAfterDays": 30
+  },
+  "leads": {
+    "include": true,
+    "pipelines": {
+      "866294336": "Office Condos",
+      "lead-pipeline-id": "Listings"
+    },
+    "listStages": {
+      "1296150640": "New Qualified",
+      "1296150641": "Attempting",
+      "1296150642": "Connected - Awaiting Response",
+      "1299026479": "Tour Scheduled",
+      "1299026480": "Toured - Evaluating",
+      "1296150643": "Qualified",
+      "new-stage-id": "New",
+      "1365491059": "Initial Info Sent",
+      "attempting-stage-id": "Following Up - Responsive",
+      "connected-stage-id": "Following Up - Nonresponsive",
+      "qualified-stage-id": "Qualified"
+    },
+    "countOnlyStages": {
+      "1299026490": "Nurture",
+      "1361927502": "Idle"
+    },
+    "excludeStages": {
+      "1426757392": "New Disqualified",
+      "1296150644": "Not a Fit / Disqualified",
+      "1429473863": "Temp Transition",
+      "unqualified-stage-id": "Disqualified",
+      "1439855931": "Delete queue"
+    },
+    "staleAfterDays": 14,
+    "properties": [
+      "hs_lead_name",
+      "hs_lead_source",
+      "hs_createdate",
+      "hs_primary_contact_id"
+    ],
+    "fieldMap": {
+      "leadName": "hs_lead_name",
+      "contact": "primaryContact.name+company",
+      "sizeRange": "requirement_size",
+      "source": "hs_lead_source"
+    },
+    "dedupeBy": "hs_primary_contact_id"
+  },
+  "outlook": {
+    "lookbackDays": 30,
+    "searchTerms": {
+      "21681901977": [
+        "Magnolia Office Park",
+        "Nichols Sawmill"
+      ],
+      "56693562478": [
+        "Sierra Vista Office Condos",
+        "Sierra Vista",
+        "Iowa Colony"
+      ]
+    }
+  },
+  "sections": [
+    {
+      "id": "uc_hard",
+      "title": "Under Contract - EM Hard",
+      "source": "deals",
+      "stages": {
+        "989224515": "Under Contract - EM Hard",
+        "1428876930": "Processing"
+      },
+      "period": "open",
+      "columns": [
+        "dealName",
+        "transactionType",
+        "suite",
+        "sf",
+        "closingDate",
+        "contact",
+        "comment"
+      ],
+      "sort": [
+        "stageOrder",
+        "-lastActivity"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "uc_not_hard",
+      "title": "Under Contract - EM Not Hard",
+      "source": "deals",
+      "stages": {
+        "989224514": "Under Contract - EM Not Hard"
+      },
+      "period": "open",
+      "columns": [
+        "dealName",
+        "transactionType",
+        "suite",
+        "sf",
+        "closingDate",
+        "contact",
+        "comment"
+      ],
+      "sort": [
+        "stageOrder",
+        "-lastActivity"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "negotiating",
+      "title": "In Leases / Contract Negotiations",
+      "source": "deals",
+      "stages": {
+        "187742103": "In Leases / Contract Negotiations"
+      },
+      "period": "open",
+      "columns": [
+        "dealName",
+        "sizeRange",
+        "transactionType",
+        "suite",
+        "sf",
+        "contact",
+        "comment"
+      ],
+      "sort": [
+        "stageOrder",
+        "-lastActivity"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "proposals",
+      "title": "Proposals",
+      "source": "deals",
+      "stages": {
+        "187742595": "Proposal"
+      },
+      "period": "open",
+      "columns": [
+        "dealName",
+        "sizeRange",
+        "transactionType",
+        "suite",
+        "sf",
+        "contact",
+        "comment"
+      ],
+      "sort": [
+        "stageOrder",
+        "-lastActivity"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "touring",
+      "title": "Toured - Evaluating",
+      "source": "deals",
+      "stages": {
+        "187742594": "Touring",
+        "1365645876": "Survey",
+        "1340000899": "Onboarding"
+      },
+      "period": "open",
+      "columns": [
+        "dealName",
+        "sizeRange",
+        "transactionType",
+        "suite",
+        "sf",
+        "contact",
+        "comment"
+      ],
+      "sort": [
+        "stageOrder",
+        "-lastActivity"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "leads",
+      "title": "Leads",
+      "source": "leads",
+      "period": "open",
+      "columns": [
+        "leadName",
+        "contact",
+        "sizeRange",
+        "stage",
+        "source"
+      ],
+      "sort": [
+        "stageOrder"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "idle",
+      "title": "Idle",
+      "source": "deals",
+      "stages": {
+        "990036394": "Idle"
+      },
+      "period": "open",
+      "columns": [
+        "dealName",
+        "sizeRange",
+        "transactionType",
+        "suite",
+        "sf",
+        "contact",
+        "comment"
+      ],
+      "sort": [
+        "-lastActivity"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "dead",
+      "title": "Dead",
+      "source": "deals",
+      "stages": {
+        "187742599": "Dead"
+      },
+      "period": "changedInPeriod",
+      "columns": [
+        "dealName",
+        "sizeRange",
+        "transactionType",
+        "suite",
+        "sf",
+        "contact",
+        "comment"
+      ],
+      "sort": [
+        "-lastActivity"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "closed",
+      "title": "Closed",
+      "source": "deals",
+      "stages": {
+        "187742598": "Closed"
+      },
+      "period": "closedInPeriod",
+      "columns": [
+        "dealName",
+        "transactionType",
+        "suite",
+        "sf",
+        "price",
+        "closeDate",
+        "comment"
+      ],
+      "sort": [
+        "-closeDate"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "fix_in_hubspot",
+      "title": "Fix in HubSpot",
+      "source": "dataGaps",
+      "audience": "broker"
+    }
+  ],
+  "totals": [
+    {
+      "id": "unitsUnderContract",
+      "label": "Units under contract",
+      "from": "uc_hard",
+      "count": true
+    },
+    {
+      "id": "unitsUnderContractNotHard",
+      "label": "Units under contract (EM not hard)",
+      "from": "uc_not_hard",
+      "count": true
+    },
+    {
+      "id": "closedThisPeriod",
+      "label": "Closed this period",
+      "from": "closed",
+      "count": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "no_sale_or_lease",
+      "level": "WARN",
+      "rule": "Open or closed deal with blank Transaction Type: list in Fix in HubSpot, don't guess sale or lease."
+    },
+    {
+      "id": "no_unit_past_touring",
+      "level": "WARN",
+      "rule": "Deal at Proposal or later with no Suite / Unit."
+    },
+    {
+      "id": "no_sf",
+      "level": "WARN",
+      "rule": "Open deal with no Square Feet."
+    },
+    {
+      "id": "no_owner",
+      "level": "WARN",
+      "rule": "Deal with no HubSpot owner: no broker can approve its changes."
+    }
+  ],
+  "proposedHubSpotChanges": {
+    "allowed": [
+      "Move an open deal between open stages when an email in the period shows it (e.g. Proposal to Under Contract)",
+      "Move a deal to Idle when it has had no activity past staleAfterDays",
+      "Fill a blank Suite / Unit or Square Feet when an email states it",
+      "Add a note summarizing new email activity"
+    ]
+  },
+  "layoutNote": "Follows the shared layout from the approved real 12/08 reports (PLUGIN-FORMAT v1.1): one bar per stage group, same deal columns, Transaction Type column shows Sale vs New/Renewal lease. Condo additions: Under Contract bars on top."
+}

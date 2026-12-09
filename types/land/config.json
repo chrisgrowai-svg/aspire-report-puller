@@ -1,0 +1,369 @@
+{
+  "type": "land",
+  "version": "1.1",
+  "status": "DRAFT",
+  "basedOn": [
+    "samples/21617 FM 1093 - Activity Report 2026-12-08.xlsx",
+    "samples/SWC Peek Rd - Activity Report 2026-12-08.xlsx"
+  ],
+  "appliesTo": {
+    "product_type_2": [
+      "Land"
+    ],
+    "assignment_type": [
+      "For Sale"
+    ]
+  },
+  "deals": {
+    "pipelines": {
+      "102806171": "Active & Closed Deals"
+    },
+    "ignorePipelines": {
+      "905081427": "MRR invoices",
+      "674581786": "Cold calling"
+    },
+    "properties": [
+      "dealname",
+      "dealstage",
+      "closing_date__estimated_",
+      "hubspot_owner_id",
+      "notes_last_updated",
+      "hs_lastmodifieddate"
+    ],
+    "fieldMap": {
+      "buyer": "dealname",
+      "closingDate": "closing_date__estimated_"
+    },
+    "staleAfterDays": 30
+  },
+  "leads": {
+    "include": true,
+    "pipelines": {
+      "lead-pipeline-id": "Listings"
+    },
+    "listStages": {
+      "new-stage-id": "New",
+      "1365491059": "Initial Info Sent",
+      "attempting-stage-id": "Following Up - Responsive",
+      "connected-stage-id": "Following Up - Nonresponsive"
+    },
+    "countOnlyStages": {
+      "1361927502": "Idle"
+    },
+    "excludeStages": {
+      "1429473863": "Temp Transition",
+      "1439855931": "Christa to Delete",
+      "unqualified-stage-id": "Disqualified",
+      "qualified-stage-id": "Qualified (shows as a deal instead)"
+    },
+    "properties": [
+      "hs_lead_name",
+      "source",
+      "hs_createdate",
+      "hs_primary_contact_id",
+      "hs_primary_company_id"
+    ],
+    "fieldMap": {
+      "leadName": "hs_lead_name",
+      "source": "source",
+      "date": "hs_createdate"
+    },
+    "dedupeBy": "hs_primary_contact_id",
+    "staleAfterDays": 14,
+    "valueMap": {
+      "source": {
+        "Loopnet": "LoopNet"
+      }
+    }
+  },
+  "outlook": {
+    "lookbackDays": 30,
+    "searchTerms": {
+      "62285542690": [
+        "21617 FM 1093",
+        "FM 1093"
+      ],
+      "62297850149": [
+        "Peek Rd",
+        "Peek Road",
+        "Park Westheimer",
+        "SWC Peek"
+      ]
+    }
+  },
+  "categories": {
+    "field": "use",
+    "from": "nameSuffix",
+    "map": {
+      "Gas station / C-store": [
+        "gas station",
+        "c-store",
+        "convenience",
+        "fuel"
+      ],
+      "Self-storage": [
+        "self-storage",
+        "self storage",
+        "storage"
+      ],
+      "Retail": [
+        "retail",
+        "strip",
+        "pad site",
+        "qsr",
+        "restaurant"
+      ],
+      "Industrial / Warehouse": [
+        "warehouse",
+        "industrial",
+        "flex"
+      ],
+      "Medical": [
+        "medical",
+        "ophthalmologist",
+        "dental",
+        "clinic"
+      ],
+      "Mixed use": [
+        "mixed use",
+        "mixed-use"
+      ],
+      "Childcare / School": [
+        "daycare",
+        "childcare",
+        "school",
+        "learning"
+      ],
+      "Residential / Multifamily": [
+        "multifamily",
+        "apartments",
+        "townhome",
+        "residential"
+      ]
+    }
+  },
+  "sections": [
+    {
+      "id": "uc_hard",
+      "title": "Under Contract - EM Hard",
+      "source": "deals",
+      "period": "open",
+      "stages": {
+        "989224515": "Under Contract - EM Hard",
+        "1428876930": "Processing"
+      },
+      "columns": [
+        "buyer",
+        "use",
+        "closingDate",
+        "contact",
+        "comment"
+      ],
+      "sort": [
+        "closingDate"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "uc_not_hard",
+      "title": "Under Contract - EM Not Hard",
+      "source": "deals",
+      "period": "open",
+      "stages": {
+        "989224514": "Under Contract - EM Not Hard"
+      },
+      "columns": [
+        "buyer",
+        "use",
+        "closingDate",
+        "contact",
+        "comment"
+      ],
+      "sort": [
+        "closingDate"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "negotiating",
+      "title": "Contract Negotiations",
+      "source": "deals",
+      "period": "open",
+      "stages": {
+        "187742103": "In Leases / Contract Negotiations"
+      },
+      "columns": [
+        "buyer",
+        "use",
+        "contact",
+        "comment"
+      ],
+      "sort": [
+        "-lastActivity"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "offers",
+      "title": "Offers / LOIs",
+      "source": "deals",
+      "period": "open",
+      "stages": {
+        "187742595": "Proposal"
+      },
+      "columns": [
+        "buyer",
+        "use",
+        "contact",
+        "comment"
+      ],
+      "sort": [
+        "-lastActivity"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "site_visits",
+      "title": "Site Visits - Evaluating",
+      "source": "deals",
+      "period": "open",
+      "stages": {
+        "187742594": "Touring",
+        "1365645876": "Survey",
+        "1340000899": "Onboarding"
+      },
+      "columns": [
+        "buyer",
+        "use",
+        "contact",
+        "comment"
+      ],
+      "sort": [
+        "-lastActivity"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "leads",
+      "title": "Leads",
+      "source": "leads",
+      "period": "open",
+      "columns": [
+        "leadName",
+        "contact",
+        "use",
+        "stage",
+        "source"
+      ],
+      "sort": [
+        "stageOrder",
+        "-createdate"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "idle",
+      "title": "Idle",
+      "source": "deals",
+      "period": "open",
+      "stages": {
+        "990036394": "Idle"
+      },
+      "columns": [
+        "buyer",
+        "use",
+        "contact",
+        "comment"
+      ],
+      "sort": [
+        "-lastActivity"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "dead",
+      "title": "Dead",
+      "source": "deals",
+      "period": "changedInPeriod",
+      "stages": {
+        "187742599": "Dead"
+      },
+      "columns": [
+        "buyer",
+        "use",
+        "contact",
+        "comment"
+      ],
+      "sort": [
+        "-lastActivity"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "closed",
+      "title": "Closed",
+      "source": "deals",
+      "period": "closedInPeriod",
+      "stages": {
+        "187742598": "Closed"
+      },
+      "columns": [
+        "buyer",
+        "use",
+        "closingDate",
+        "contact",
+        "comment"
+      ],
+      "sort": [
+        "-closingDate"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "fix_hubspot",
+      "title": "Fix in HubSpot",
+      "source": "dataGaps",
+      "audience": "broker"
+    }
+  ],
+  "checks": [
+    {
+      "id": "uc_needs_closing_date",
+      "level": "ERROR",
+      "rule": "Every deal in an Under Contract stage (989224514, 989224515) or Processing needs closing_date__estimated_. If missing, add a Fix in HubSpot item."
+    },
+    {
+      "id": "closing_date_passed",
+      "level": "WARN",
+      "rule": "Under Contract deal whose closing_date__estimated_ is before the run date: flag it; never propose moving it to Closed."
+    },
+    {
+      "id": "acres_vs_sf",
+      "level": "WARN",
+      "rule": "On the Assignment, land_sf / 43,560 should be within 5% of acres. If not, don't print either value; add a Fix in HubSpot item."
+    },
+    {
+      "id": "uc_comment_not_empty",
+      "level": "WARN",
+      "rule": "An Under Contract deal's comment can't be just 'No updates.'; it must name the next milestone and its date."
+    },
+    {
+      "id": "pending_approval_stage",
+      "level": "WARN",
+      "rule": "A deal in stage 1441951564 (Pending approval) isn't in any section: list it under Fix in HubSpot."
+    },
+    {
+      "id": "lead_source_blank",
+      "level": "WARN",
+      "rule": "A listed lead with a blank source: add a Fix in HubSpot item naming the lead. Print the source as TBD, never guess it."
+    }
+  ],
+  "proposedHubSpotChanges": {
+    "allowed": [
+      "Add a missing Scheduled Closing Date on an Under Contract deal when an email states it",
+      "Move a deal between open stages when an email shows it (for example Proposal to Under Contract - EM Not Hard, or EM Not Hard to EM Hard)",
+      "Set a lead's stage among New, Initial Info Sent, Following Up - Responsive, Following Up - Nonresponsive, Idle",
+      "Fix acres / land SF on the Assignment when the listing materials give the real figure"
+    ]
+  }
+}

@@ -1,0 +1,379 @@
+{
+  "type": "industrial",
+  "version": 1,
+  "status": "DRAFT",
+  "_source": "Built from Chris's sent reports in samples/: Spring Cypress 2026-12-08 and Old Chocolate 2026-12-03, plus the Excel template. Keys starting with _ are notes; the engine ignores them.",
+  "appliesTo": {
+    "product_type_2": [
+      "Industrial / Flex"
+    ],
+    "assignment_type": [
+      "For Lease"
+    ]
+  },
+  "deals": {
+    "pipelines": {
+      "102806171": "Active & Closed Deals"
+    },
+    "ignorePipelines": {
+      "905081427": "MRR invoices",
+      "674581786": "Cold calling"
+    },
+    "properties": [
+      "dealname",
+      "dealstage",
+      "requirement_size",
+      "transaction_type_2",
+      "suite___unit",
+      "square_feet",
+      "comments",
+      "hs_v2_date_entered_current_stage"
+    ],
+    "fieldMap": {
+      "dealName": "dealname",
+      "sizeRange": "requirement_size",
+      "transactionType": "transaction_type_2",
+      "suite": "suite___unit",
+      "sf": "square_feet",
+      "comments": "comments"
+    },
+    "split": {
+      "property": "transaction_type_2",
+      "groups": {
+        "renewal": [
+          "Renewal"
+        ],
+        "new": [
+          "New",
+          "Expansion",
+          "Downsize"
+        ]
+      },
+      "unknownGoesTo": "new",
+      "_why": "Blank transaction type shows as TBD in the New sections (see tests industrial-002)."
+    },
+    "staleAfterDays": 14
+  },
+  "leads": {
+    "include": true,
+    "pipelines": {
+      "lead-pipeline-id": "Listings"
+    },
+    "listStages": {
+      "1365491059": "Initial Info Sent",
+      "attempting-stage-id": "Following Up - Responsive",
+      "connected-stage-id": "Following Up - Nonresponsive"
+    },
+    "countOnlyStages": {},
+    "excludeStages": {
+      "new-stage-id": "New",
+      "1429473863": "Temp Transition",
+      "1361927502": "Idle",
+      "qualified-stage-id": "Qualified (already a deal)",
+      "unqualified-stage-id": "Disqualified",
+      "1439855931": "Christa to Delete"
+    },
+    "staleAfterDays": 14,
+    "valueMap": {
+      "source": {
+        "Loopnet": "LoopNet"
+      }
+    },
+    "fieldMap": {
+      "leadName": "hs_lead_name",
+      "leadSizeRange": "size_range",
+      "leadSource": "source"
+    }
+  },
+  "outlook": {
+    "lookbackDays": 14,
+    "searchTerms": {
+      "65327848885": [
+        "12338 Spring Cypress",
+        "Spring Cypress",
+        "Spring Cypress Flex"
+      ],
+      "63279659356": [
+        "2883 Old Chocolate Bayou",
+        "Old Chocolate",
+        "Pearland Flex"
+      ]
+    }
+  },
+  "sections": [
+    {
+      "id": "legal",
+      "title": "In Leases / Legal",
+      "source": "deals",
+      "stages": {
+        "187742103": "In Leases / Contract Negotiations"
+      },
+      "splitGroup": "new",
+      "period": "open",
+      "columns": [
+        "dealName",
+        "sizeRange",
+        "transactionType",
+        "suite",
+        "sf",
+        "contact",
+        "comments"
+      ],
+      "sort": [
+        "-stageEntered"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "proposals",
+      "title": "Proposals",
+      "source": "deals",
+      "stages": {
+        "187742595": "Proposal"
+      },
+      "splitGroup": "new",
+      "period": "open",
+      "columns": [
+        "dealName",
+        "sizeRange",
+        "transactionType",
+        "suite",
+        "sf",
+        "contact",
+        "comments"
+      ],
+      "sort": [
+        "-stageEntered"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "toured",
+      "title": "Toured - Evaluating",
+      "source": "deals",
+      "stages": {
+        "187742594": "Touring"
+      },
+      "splitGroup": "new",
+      "period": "open",
+      "columns": [
+        "dealName",
+        "sizeRange",
+        "transactionType",
+        "suite",
+        "sf",
+        "contact",
+        "comments"
+      ],
+      "sort": [
+        "-stageEntered"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "onboarding",
+      "title": "Onboarding",
+      "source": "deals",
+      "stages": {
+        "1340000899": "Onboarding"
+      },
+      "splitGroup": "new",
+      "period": "open",
+      "columns": [
+        "dealName",
+        "sizeRange",
+        "transactionType",
+        "suite",
+        "sf",
+        "contact",
+        "comments"
+      ],
+      "sort": [
+        "-stageEntered"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "renewals",
+      "title": "Renewals",
+      "source": "deals",
+      "stages": {
+        "187742103": "In Leases",
+        "187742595": "Proposal",
+        "187742594": "Touring",
+        "1340000899": "Onboarding"
+      },
+      "splitGroup": "renewal",
+      "period": "open",
+      "columns": [
+        "dealName",
+        "sizeRange",
+        "transactionType",
+        "suite",
+        "sf",
+        "contact",
+        "comments"
+      ],
+      "sort": [
+        "stageOrder"
+      ],
+      "audience": "landlord",
+      "_open": "Guess: open renewal deals go here instead of their stage section. Not seen filled in a sample yet."
+    },
+    {
+      "id": "leads",
+      "title": "Leads",
+      "source": "leads",
+      "period": "open",
+      "columns": [
+        "leadName",
+        "contact",
+        "leadSizeRange",
+        "stage",
+        "leadSource"
+      ],
+      "sort": [
+        "stageOrder",
+        "-createdate"
+      ],
+      "audience": "landlord",
+      "_open": "Chris's reports have no clear order inside a stage. Newest first is a guess."
+    },
+    {
+      "id": "idle",
+      "title": "Idle",
+      "source": "deals",
+      "stages": {
+        "990036394": "Idle"
+      },
+      "period": "open",
+      "columns": [
+        "dealName",
+        "sizeRange",
+        "transactionType",
+        "suite",
+        "sf",
+        "contact",
+        "comments"
+      ],
+      "sort": [
+        "-stageEntered"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "dead",
+      "title": "Dead",
+      "source": "deals",
+      "stages": {
+        "187742599": "Dead"
+      },
+      "period": "changedInPeriod",
+      "columns": [
+        "dealName",
+        "sizeRange",
+        "transactionType",
+        "suite",
+        "sf",
+        "contact",
+        "comments"
+      ],
+      "sort": [
+        "-stageEntered"
+      ],
+      "audience": "landlord",
+      "_open": "How long a dead deal stays is unclear: Tenant A and Tenant B died the same day, but only Tenant A was kept on the next report (see tests industrial-001). Asking Chris."
+    },
+    {
+      "id": "closed",
+      "title": "Closed",
+      "source": "deals",
+      "stages": {
+        "187742598": "Closed"
+      },
+      "period": "closedInPeriod",
+      "columns": [
+        "dealName",
+        "sizeRange",
+        "transactionType",
+        "suite",
+        "sf",
+        "contact",
+        "comments"
+      ],
+      "sort": [
+        "-stageEntered"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "needs_home",
+      "title": "Needs a section",
+      "source": "deals",
+      "stages": {
+        "1365645876": "Survey",
+        "989224514": "Under Contract - EM Not Hard",
+        "989224515": "Under Contract - EM Hard",
+        "1428876930": "Processing",
+        "1441951564": "Pending approval"
+      },
+      "period": "open",
+      "columns": [
+        "dealName",
+        "stage",
+        "comments"
+      ],
+      "sort": [
+        "stageOrder"
+      ],
+      "audience": "broker",
+      "_open": "No industrial sample shows these stages. Kept off the landlord copy until Chris says where they go."
+    }
+  ],
+  "totals": [],
+  "checks": [
+    {
+      "id": "comment_format",
+      "level": "WARN",
+      "rule": "Each comment line starts with a date as MM/DD/YY then ' - '. Flag lines like '11/01/2026 Toured' or 'N/A - ...' and propose a cleaned line."
+    },
+    {
+      "id": "comment_order",
+      "level": "WARN",
+      "rule": "Comment lines are newest first."
+    },
+    {
+      "id": "proposal_has_suite",
+      "level": "WARN",
+      "rule": "A deal in Proposals or later should have Suite and Square Feet filled in, not TBD."
+    },
+    {
+      "id": "lead_source_blank",
+      "level": "WARN",
+      "rule": "A listed lead with no Source shows TBD. Flag it so the broker can fill it in (Chris filled one in by hand on 12/08; see tests industrial-003)."
+    },
+    {
+      "id": "stale_deal",
+      "level": "WARN",
+      "rule": "An open deal whose newest comment is older than staleAfterDays gets a follow-up flag for the broker."
+    },
+    {
+      "id": "unmapped_stage",
+      "level": "ERROR",
+      "rule": "A deal in a stage that no section lists must be shown to the broker, never dropped."
+    }
+  ],
+  "proposedHubSpotChanges": {
+    "allowed": [
+      "Add a new dated line to the top of a deal's Comments, from the broker's own emails or calendar since the last comment",
+      "Fill in a blank Size Range, Suite, Square Feet or Transaction Type when an email states it",
+      "Fill in a blank lead Source when the lead's first email shows where it came from",
+      "Move a deal between open stages (Onboarding, Touring, Proposal, In Leases, Idle, Dead) when an email clearly shows it"
+    ]
+  },
+  "_layout": "Uses the shared layout in PLUGIN-FORMAT v1.1 unchanged; matches samples/Spring Cypress TEMPLATE Leasing Update Report 2026.12.08.xlsx. File name: '{short name} Leasing Activity Report YYYY.MM.DD' (Spring Cypress, Old Chocolate).",
+  "layout": {
+    "blankText": "TBD",
+    "hideEmptySections": true
+  }
+}

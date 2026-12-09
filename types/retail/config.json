@@ -1,0 +1,358 @@
+{
+  "type": "retail",
+  "version": 2,
+  "status": "DRAFT",
+  "_note": "Matched to Chris's Woodson's Reserve report sent to Luke on 2026-11-30 (samples/). Open question for Chris: which Dead and Closed deals stay on the report.",
+  "appliesTo": {
+    "product_type_2": [
+      "Retail"
+    ],
+    "assignment_type": [
+      "For Lease"
+    ]
+  },
+  "deals": {
+    "pipelines": {
+      "102806171": "Active & Closed Deals"
+    },
+    "ignorePipelines": {
+      "905081427": "MRR",
+      "674581786": "Cold Calling - Existing Assignments",
+      "805508653": "Management Fees"
+    },
+    "properties": [
+      "dealname",
+      "dealstage",
+      "requirement_size",
+      "transaction_type_2",
+      "suite___unit",
+      "square_feet",
+      "comments",
+      "closedate",
+      "hubspot_owner_id",
+      "notes_last_updated"
+    ],
+    "fieldMap": {
+      "Deal Name": "dealname",
+      "Size Range": "requirement_size",
+      "Transaction Type": "transaction_type_2",
+      "Suite": "suite___unit",
+      "Square Feet": "square_feet",
+      "Comments": "comments"
+    },
+    "split": {
+      "property": "transaction_type_2",
+      "groups": {
+        "renewal": [
+          "Renewal"
+        ],
+        "new": [
+          "New",
+          "Expansion",
+          "Downsize",
+          "Relocation"
+        ]
+      },
+      "unknownGoesTo": "new"
+    },
+    "staleAfterDays": 30
+  },
+  "leads": {
+    "include": true,
+    "pipelines": {
+      "lead-pipeline-id": "Listings"
+    },
+    "listStages": {
+      "new-stage-id": "New",
+      "1365491059": "Initial Info Sent",
+      "attempting-stage-id": "Following Up - Responsive",
+      "connected-stage-id": "Following Up - Nonresponsive",
+      "qualified-stage-id": "Qualified"
+    },
+    "countOnlyStages": {},
+    "excludeStages": {
+      "1361927502": "Idle",
+      "unqualified-stage-id": "Disqualified",
+      "1429473863": "Temp Transition",
+      "1439855931": "Christa to Delete"
+    },
+    "properties": [
+      "hs_lead_name",
+      "size_range",
+      "source",
+      "hs_createdate",
+      "hs_primary_contact_id",
+      "hs_primary_company_id",
+      "hs_pipeline_stage"
+    ],
+    "fieldMap": {
+      "Lead Name": "hs_lead_name",
+      "Size Range": "size_range",
+      "Stage": "hs_pipeline_stage",
+      "Source": "source"
+    },
+    "staleAfterDays": 14
+  },
+  "outlook": {
+    "lookbackDays": 30,
+    "searchTerms": {
+      "49093269885": [
+        "Woodson's Reserve",
+        "Woodsons Reserve",
+        "Woodsons Centre",
+        "4095 Woodson"
+      ],
+      "21702027832": [
+        "Cypresswood Shopping Center",
+        "Cypresswood SC",
+        "25819 Cypresswood"
+      ]
+    }
+  },
+  "sections": [
+    {
+      "id": "in_leases",
+      "title": "In Leases / Legal",
+      "source": "deals",
+      "splitGroup": "new",
+      "stages": {
+        "187742103": "In Leases / Contract Negotiations",
+        "1428876930": "Processing",
+        "1441951564": "Pending approval"
+      },
+      "period": "open",
+      "columns": [
+        "Deal Name",
+        "Size Range",
+        "Transaction Type",
+        "Suite",
+        "Square Feet",
+        "contact",
+        "Comments"
+      ],
+      "sort": [
+        "-lastActivity"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "proposals",
+      "title": "Proposals",
+      "source": "deals",
+      "splitGroup": "new",
+      "stages": {
+        "187742595": "Proposal"
+      },
+      "period": "open",
+      "columns": [
+        "Deal Name",
+        "Size Range",
+        "Transaction Type",
+        "Suite",
+        "Square Feet",
+        "contact",
+        "Comments"
+      ],
+      "sort": [
+        "-lastActivity"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "toured",
+      "title": "Toured - Evaluating",
+      "source": "deals",
+      "splitGroup": "new",
+      "stages": {
+        "187742594": "Touring",
+        "1365645876": "Survey"
+      },
+      "period": "open",
+      "columns": [
+        "Deal Name",
+        "Size Range",
+        "Transaction Type",
+        "Suite",
+        "Square Feet",
+        "contact",
+        "Comments"
+      ],
+      "sort": [
+        "-lastActivity"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "renewals",
+      "title": "Renewals",
+      "source": "deals",
+      "splitGroup": "renewal",
+      "stages": {
+        "1340000899": "Onboarding",
+        "1365645876": "Survey",
+        "187742594": "Touring",
+        "187742595": "Proposal",
+        "187742103": "In Leases / Contract Negotiations",
+        "1428876930": "Processing",
+        "1441951564": "Pending approval"
+      },
+      "period": "open",
+      "columns": [
+        "Deal Name",
+        "Size Range",
+        "Transaction Type",
+        "Suite",
+        "Square Feet",
+        "contact",
+        "Comments"
+      ],
+      "sort": [
+        "stageOrder"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "leads",
+      "title": "Leads",
+      "source": "leads",
+      "period": "open",
+      "columns": [
+        "Lead Name",
+        "contact",
+        "Size Range",
+        "Stage",
+        "Source"
+      ],
+      "sort": [
+        "stageOrder"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "idle",
+      "title": "Idle",
+      "source": "deals",
+      "stages": {
+        "990036394": "Idle"
+      },
+      "period": "open",
+      "columns": [
+        "Deal Name",
+        "Size Range",
+        "Transaction Type",
+        "Suite",
+        "Square Feet",
+        "contact",
+        "Comments"
+      ],
+      "sort": [
+        "-lastActivity"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "dead",
+      "title": "Dead",
+      "source": "deals",
+      "stages": {
+        "187742599": "Dead"
+      },
+      "period": "closedInPeriod",
+      "columns": [
+        "Deal Name",
+        "Size Range",
+        "Transaction Type",
+        "Suite",
+        "Square Feet",
+        "contact",
+        "Comments"
+      ],
+      "sort": [
+        "-closeDate"
+      ],
+      "audience": "landlord",
+      "lookbackDays": 183
+    },
+    {
+      "id": "closed",
+      "title": "Closed",
+      "source": "deals",
+      "stages": {
+        "187742598": "Closed"
+      },
+      "period": "closedInPeriod",
+      "columns": [
+        "Deal Name",
+        "Size Range",
+        "Transaction Type",
+        "Suite",
+        "Square Feet",
+        "contact",
+        "Comments"
+      ],
+      "sort": [
+        "-closeDate"
+      ],
+      "audience": "landlord",
+      "lookbackDays": 183
+    },
+    {
+      "id": "onboarding",
+      "title": "Onboarding",
+      "source": "deals",
+      "splitGroup": "new",
+      "stages": {
+        "1340000899": "Onboarding"
+      },
+      "period": "open",
+      "columns": [
+        "Deal Name",
+        "Size Range",
+        "Transaction Type",
+        "Suite",
+        "Square Feet",
+        "contact",
+        "Comments"
+      ],
+      "sort": [
+        "-lastActivity"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "data_gaps",
+      "title": "Fix in HubSpot",
+      "source": "dataGaps",
+      "audience": "broker"
+    }
+  ],
+  "totals": [],
+  "checks": [
+    {
+      "id": "duplicate_lead",
+      "level": "WARN",
+      "rule": "Two open leads on the same building with the same primary contact (the 11/30 sample lists three contacts twice). Both still print; list them under Fix in HubSpot."
+    },
+    {
+      "id": "deal_no_owner",
+      "level": "WARN",
+      "rule": "A deal on the building with no HubSpot owner goes under Fix in HubSpot."
+    },
+    {
+      "id": "active_deal_missing_size",
+      "level": "WARN",
+      "rule": "A deal at Proposal or later with no Square Feet goes under Fix in HubSpot."
+    }
+  ],
+  "proposedHubSpotChanges": {
+    "allowed": [
+      "Add a dated line to the top of a deal's Comments from the broker's email (MM/DD/YY - text)",
+      "Fill in Suite, Square Feet or Size Range when an email states it",
+      "Move an open deal between open stages when an email shows it (never to Closed)"
+    ]
+  },
+  "layout": {
+    "blankText": "TBD",
+    "hideEmptySections": false
+  }
+}

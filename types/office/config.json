@@ -1,0 +1,355 @@
+{
+  "type": "office",
+  "version": "2.0",
+  "status": "DRAFT",
+  "_note": "Rebuilt 2026-12-09 from Chris's OFFICE-REPORT-GUIDE (guides/OFFICE-REPORT-GUIDE-2026-12-09.md), which overrides anything inferred from the 11/24 samples. Not yet approved as a config.",
+  "appliesTo": {
+    "product_type_2": [
+      "Office"
+    ],
+    "assignment_type": [
+      "For Lease"
+    ]
+  },
+  "deals": {
+    "pipelines": {
+      "102806171": "Active & Closed Deals"
+    },
+    "ignorePipelines": {
+      "905081427": "MRR invoices",
+      "674581786": "Cold calling"
+    },
+    "properties": [
+      "dealname",
+      "dealstage",
+      "hubspot_owner_id",
+      "closedate",
+      "notes_last_updated",
+      "transaction_type_2",
+      "requirement_size",
+      "suite___unit",
+      "square_feet",
+      "lease_term",
+      "requirement_commencement_date",
+      "current_expiration"
+    ],
+    "fieldMap": {
+      "tenant": "dealname",
+      "sizeRange": "requirement_size",
+      "dealType": "transaction_type_2",
+      "suite": "suite___unit",
+      "sf": "square_feet",
+      "owner": "hubspot_owner_id",
+      "closeDate": "closedate",
+      "leaseTerm": "lease_term",
+      "targetCommencement": "requirement_commencement_date",
+      "currentExpiration": "current_expiration"
+    },
+    "staleAfterDays": 30
+  },
+  "leads": {
+    "include": true,
+    "pipelines": {
+      "lead-pipeline-id": "Listings"
+    },
+    "listStages": {
+      "new-stage-id": "New",
+      "1365491059": "Initial Info Sent",
+      "attempting-stage-id": "Following Up - Responsive",
+      "connected-stage-id": "Following Up - Nonresponsive"
+    },
+    "countOnlyStages": {},
+    "excludeStages": {
+      "unqualified-stage-id": "Disqualified",
+      "1439855931": "Christa to Delete",
+      "1429473863": "Temp Transition"
+    },
+    "properties": [
+      "hs_lead_name",
+      "hs_createdate",
+      "hs_primary_contact_id",
+      "hs_pipeline_stage",
+      "size_range",
+      "source"
+    ],
+    "fieldMap": {
+      "name": "hs_lead_name",
+      "source": "source",
+      "date": "hs_createdate",
+      "sizeRange": "size_range"
+    },
+    "staleAfterDays": 14,
+    "hiddenStages": {
+      "1361927502": "Idle",
+      "qualified-stage-id": "Qualified"
+    },
+    "_notes": "Read stages live at build and again before hand-back. No lead follow-ups and no lead stage proposals on a pull. Chris removes duplicate cards himself, so no dedupe."
+  },
+  "outlook": {
+    "lookbackDays": 30,
+    "searchTerms": {
+      "14071777200": [
+        "Chasewood",
+        "Chasewood Technology Park",
+        "Chasewood TP",
+        "20329 State Highway 249",
+        "SH 249"
+      ],
+      "14091984003": [
+        "One Westchase",
+        "One Westchase Center",
+        "10777 Westheimer"
+      ]
+    }
+  },
+  "sections": [
+    {
+      "id": "in_leases",
+      "title": "In Leases / Legal",
+      "source": "deals",
+      "stages": {
+        "187742103": "In Leases / Contract Negotiations",
+        "1428876930": "Processing",
+        "1441951564": "Pending approval"
+      },
+      "period": "open",
+      "columns": [
+        "tenant",
+        "sizeRange",
+        "dealType",
+        "suite",
+        "sf",
+        "contact",
+        "comment"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "proposals",
+      "title": "Proposals",
+      "source": "deals",
+      "stages": {
+        "187742595": "Proposal"
+      },
+      "period": "open",
+      "columns": [
+        "tenant",
+        "sizeRange",
+        "dealType",
+        "suite",
+        "sf",
+        "contact",
+        "comment"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "touring",
+      "title": "Touring",
+      "source": "deals",
+      "stages": {
+        "187742594": "Touring",
+        "1365645876": "Survey",
+        "1340000899": "Onboarding"
+      },
+      "period": "open",
+      "columns": [
+        "tenant",
+        "sizeRange",
+        "dealType",
+        "suite",
+        "sf",
+        "contact",
+        "comment"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "leads",
+      "title": "Leads",
+      "source": "leads",
+      "period": "open",
+      "columns": [
+        "name",
+        "contact",
+        "sizeRange",
+        "stage",
+        "source"
+      ],
+      "sort": [
+        "stageOrder",
+        "-date"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "dead",
+      "title": "Dead",
+      "source": "deals",
+      "stages": {
+        "187742599": "Dead"
+      },
+      "period": "open",
+      "maxRows": 3,
+      "sort": [
+        "-stageEnteredDate"
+      ],
+      "frozen": true,
+      "columns": [
+        "tenant",
+        "sizeRange",
+        "dealType",
+        "suite",
+        "sf",
+        "contact",
+        "comment"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "closed",
+      "title": "Closed",
+      "source": "deals",
+      "stages": {
+        "187742598": "Closed"
+      },
+      "period": "open",
+      "maxRows": 3,
+      "sort": [
+        "-closeDate"
+      ],
+      "frozen": true,
+      "alwaysIncludeNewSinceLastReport": true,
+      "commentOverride": "one line: date of newest comment + 'Amendment fully executed.'",
+      "columns": [
+        "tenant",
+        "sizeRange",
+        "dealType",
+        "suite",
+        "sf",
+        "contact",
+        "comment"
+      ],
+      "audience": "landlord"
+    },
+    {
+      "id": "action_items",
+      "title": "Action items",
+      "source": "dataGaps",
+      "audience": "broker"
+    }
+  ],
+  "totals": [],
+  "checks": [
+    {
+      "id": "empty_deal",
+      "level": "ERROR",
+      "rule": "Active deal with no comments, contact or suite left blank on the report"
+    },
+    {
+      "id": "sent_follow_up_without_proof",
+      "level": "ERROR",
+      "rule": "'Sent a follow-up' line with neither a sent email nor a 7-day action item"
+    },
+    {
+      "id": "comment_format",
+      "level": "ERROR",
+      "rule": "Comment not 'MM/DD/YY - Sentence.' or missing final period"
+    },
+    {
+      "id": "banned_words",
+      "level": "WARN",
+      "rule": "Comment uses 'asked', 'We', 'T-rep', 'Trep', bare 'T', 'Waiting feedback', 'Up to', or names a fact sheet/brochure/flyer instead of 'Sent initial info.'"
+    },
+    {
+      "id": "size_format",
+      "level": "ERROR",
+      "rule": "Size not '5,000' or '2,000 - 3,000'"
+    },
+    {
+      "id": "dead_closed_cap",
+      "level": "ERROR",
+      "rule": "More than 3 rows in Dead or Closed"
+    },
+    {
+      "id": "closed_one_line",
+      "level": "ERROR",
+      "rule": "Closed row with anything but one 'fully executed' line"
+    },
+    {
+      "id": "fully_executed_without_copy",
+      "level": "ERROR",
+      "rule": "'fully executed' line with no fully executed document in the proof"
+    },
+    {
+      "id": "new_line_without_proof",
+      "level": "ERROR",
+      "rule": "New line with no email proof and not marked as a 7-day judgment call"
+    },
+    {
+      "id": "stage_vs_comments",
+      "level": "WARN",
+      "rule": "Section shown differs from HubSpot stage without a proposed stage change"
+    },
+    {
+      "id": "proposal_missing_suite_sf",
+      "level": "WARN",
+      "rule": "Proposed move to Proposals while suite or SF is blank"
+    },
+    {
+      "id": "lead_name",
+      "level": "ERROR",
+      "rule": "Lead name is a person, a brokerage, 'TBD' or has brackets"
+    }
+  ],
+  "proposedHubSpotChanges": {
+    "allowed": [
+      "stage move matching where comments place the deal (never to Closed)",
+      "new comment line on top of existing ones",
+      "short replacement for one long line, same date",
+      "fill or fix suite, SF, size range, contact on a deal",
+      "fill lead size range or source"
+    ]
+  },
+  "basedOn": [
+    "../../guides/OFFICE-REPORT-GUIDE-2026-12-09.md",
+    "samples/Chasewood Activity Report 2026-11-24.pdf",
+    "samples/One Westchase Center Activity Report 2026-11-24.pdf"
+  ],
+  "comments": {
+    "maxEntries": 3,
+    "order": "newestFirst",
+    "format": "MM/DD/YY - Sentence.",
+    "newLinesPerPull": 1,
+    "followUpAfterDays": 7,
+    "keepExistingLinesExactly": true
+  },
+  "layout": {
+    "blankText": "TBD",
+    "hideEmptySections": true
+  },
+  "idle": {
+    "stages": {
+      "990036394": "Idle"
+    },
+    "_rule": "Shown only if on the last report, in the section it was shown in (engine's last-report state)."
+  },
+  "placementByComments": {
+    "_rule": "Claude checks every active deal; the report shows the deal where its comments put it and proposes the matching stage change. If HubSpot already moved it, follow HubSpot.",
+    "touringToProposals": "proposal sent or requested",
+    "proposalsToInLeases": "amendment or lease drafted, requested or sent",
+    "anyToIdle": "comments say on hold",
+    "beforeProposalsRequire": [
+      "suite",
+      "sf"
+    ]
+  },
+  "cells": {
+    "sizeFormat": "'5,000' or '2,000 - 3,000'; never 'Up to'",
+    "suiteNA": "N/A",
+    "renewalSizeRangeEqualsSf": true,
+    "expansion": "sizeRange = SF being added; sf = total after",
+    "contact": "Name over Firm; tenant rep first; tenant's own contact only when the tenant came direct; keep last report's contact for Dead/Closed"
+  },
+  "_layoutForEngine": "Page size, breaks, row heights, header date: guide section 2, owned by the engine."
+}

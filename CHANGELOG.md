@@ -1,0 +1,3 @@
+- 2026-12-09: engine v0 (config lint, build, hard rules, Excel in Chris's layout). SWC Peek leads match the 12/08 report 54/61.
+- 2026-12-09: land LoopNet fix; SWC Peek now 56/61 (remaining: 4 blank lead sources in HubSpot, 1 company added after the report). All 5 type configs pass lint.
+- 2026-12-09: format v1.2 (maxRows, hiddenStages, cells, idle/placement/actionItems/frozen accepted). maxRows, hidden lead rows and cell formats work now; frozen/idle/new-since-last need last-report state (waiting on repo decision).

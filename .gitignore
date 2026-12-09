@@ -1,0 +1,18 @@
+# Real data never goes to GitHub (Chris, 2026-12-09). It lives in the private data store.
+types/*/samples/
+types/*/tests/cases.json
+engine/tests/fixtures/real/
+engine/tests/output/
+state/
+pulls/
+private/
+*.xlsx
+*.xls
+*.pdf
+*.docx
+*.msg
+*.eml
+*.csv
+.env
+sensitive-names.txt
+__pycache__/

@@ -1,0 +1,360 @@
+{
+ "_source": "SYNTHETIC: same shape and stage mix as a real land listing on 2026-12-09, all names invented. Safe for GitHub.",
+ "deals": [],
+ "leads": [
+  {
+   "id": "900000000000",
+   "properties": {
+    "hs_lead_name": "Alex Sample",
+    "source": "Crexi",
+    "hs_pipeline": "lead-pipeline-id",
+    "hs_pipeline_stage": "1365491059",
+    "hs_primary_contact_id": "800000000000",
+    "hs_createdate": "2026-12-08T18:51:36Z"
+   },
+   "contact": {
+    "name": "Alex Sample",
+    "company": "Example Realty 0"
+   },
+   "stageEnteredAt": "2026-12-08T19:36:09Z"
+  },
+  {
+   "id": "900000000001",
+   "properties": {
+    "hs_lead_name": "Blake Sample - Gas station Developer",
+    "source": "Broker",
+    "hs_pipeline": "lead-pipeline-id",
+    "hs_pipeline_stage": "1365491059",
+    "hs_primary_contact_id": "800000000001",
+    "hs_createdate": "2026-11-25T18:02:11Z"
+   },
+   "contact": {
+    "name": "Blake Sample",
+    "company": "Example Realty 1"
+   },
+   "stageEnteredAt": "2026-11-25T18:02:11Z"
+  },
+  {
+   "id": "900000000002",
+   "properties": {
+    "hs_lead_name": "Casey Sample",
+    "source": "Crexi",
+    "hs_pipeline": "lead-pipeline-id",
+    "hs_pipeline_stage": "1365491059",
+    "hs_primary_contact_id": "800000000002",
+    "hs_createdate": "2026-11-24T08:08:04Z"
+   },
+   "contact": {
+    "name": "Casey Sample",
+    "company": "Example Realty 2"
+   },
+   "stageEnteredAt": "2026-11-30T18:02:12Z"
+  },
+  {
+   "id": "900000000003",
+   "properties": {
+    "hs_lead_name": "Drew Sample",
+    "source": "Broker",
+    "hs_pipeline": "lead-pipeline-id",
+    "hs_pipeline_stage": "1365491059",
+    "hs_primary_contact_id": "800000000003",
+    "hs_createdate": "2026-11-05T22:20:26Z"
+   },
+   "contact": {
+    "name": "Drew Sample",
+    "company": "Example Realty 3"
+   },
+   "stageEnteredAt": "2026-11-05T22:20:26Z"
+  },
+  {
+   "id": "900000000004",
+   "properties": {
+    "hs_lead_name": "Emery Sample",
+    "source": "Loopnet",
+    "hs_pipeline": "lead-pipeline-id",
+    "hs_pipeline_stage": "attempting-stage-id",
+    "hs_primary_contact_id": "800000000004",
+    "hs_createdate": "2026-11-02T20:13:47Z"
+   },
+   "contact": {
+    "name": "Emery Sample",
+    "company": null
+   },
+   "stageEnteredAt": "2026-11-05T20:57:07Z"
+  },
+  {
+   "id": "900000000005",
+   "properties": {
+    "hs_lead_name": "Finley Sample \u2013 Self-storage Developer ",
+    "source": "Loopnet",
+    "hs_pipeline": "lead-pipeline-id",
+    "hs_pipeline_stage": "attempting-stage-id",
+    "hs_primary_contact_id": "800000000005",
+    "hs_createdate": "2026-11-02T19:16:58Z"
+   },
+   "contact": {
+    "name": "Finley Sample",
+    "company": "Example Realty 5"
+   },
+   "stageEnteredAt": "2026-11-05T20:56:57Z"
+  },
+  {
+   "id": "900000000006",
+   "properties": {
+    "hs_lead_name": "Gray Sample",
+    "source": "Crexi",
+    "hs_pipeline": "lead-pipeline-id",
+    "hs_pipeline_stage": "attempting-stage-id",
+    "hs_primary_contact_id": "800000000006",
+    "hs_createdate": "2026-10-22T16:36:01Z"
+   },
+   "contact": {
+    "name": "Gray Sample",
+    "company": "Example Realty 6"
+   },
+   "stageEnteredAt": "2026-10-26T20:47:05Z"
+  },
+  {
+   "id": "900000000007",
+   "properties": {
+    "hs_lead_name": "Harper Sample",
+    "source": "Crexi",
+    "hs_pipeline": "lead-pipeline-id",
+    "hs_pipeline_stage": "connected-stage-id",
+    "hs_primary_contact_id": "800000000007",
+    "hs_createdate": "2026-10-09T13:55:21Z"
+   },
+   "contact": {
+    "name": "Harper Sample",
+    "company": null
+   },
+   "stageEnteredAt": "2026-11-05T20:56:26Z"
+  },
+  {
+   "id": "900000000008",
+   "properties": {
+    "hs_lead_name": "Indy Sample",
+    "source": "Crexi",
+    "hs_pipeline": "lead-pipeline-id",
+    "hs_pipeline_stage": "attempting-stage-id",
+    "hs_primary_contact_id": "800000000008",
+    "hs_createdate": "2026-10-09T13:51:40Z"
+   },
+   "contact": {
+    "name": "Indy Sample",
+    "company": "Example Realty 8"
+   },
+   "stageEnteredAt": "2026-10-26T21:00:17Z"
+  },
+  {
+   "id": "900000000009",
+   "properties": {
+    "hs_lead_name": "Jordan Sample",
+    "source": "Crexi",
+    "hs_pipeline": "lead-pipeline-id",
+    "hs_pipeline_stage": "connected-stage-id",
+    "hs_primary_contact_id": "800000000009",
+    "hs_createdate": "2026-10-01T21:06:43Z"
+   },
+   "contact": {
+    "name": "Jordan Sample",
+    "company": "Example Realty 9"
+   },
+   "stageEnteredAt": "2026-10-06T15:43:55Z"
+  },
+  {
+   "id": "900000000010",
+   "properties": {
+    "hs_lead_name": "Kai Sample",
+    "source": "",
+    "hs_pipeline": "lead-pipeline-id",
+    "hs_pipeline_stage": "connected-stage-id",
+    "hs_primary_contact_id": "800000000010",
+    "hs_createdate": "2026-09-30T17:09:43Z"
+   },
+   "contact": {
+    "name": "Kai Sample",
+    "company": null
+   },
+   "stageEnteredAt": "2026-10-29T16:47:20Z"
+  },
+  {
+   "id": "900000000011",
+   "properties": {
+    "hs_lead_name": "Logan Sample",
+    "source": null,
+    "hs_pipeline": "lead-pipeline-id",
+    "hs_pipeline_stage": "attempting-stage-id",
+    "hs_primary_contact_id": "800000000011",
+    "hs_createdate": "2026-09-30T10:49:25Z"
+   },
+   "contact": {
+    "name": "Logan Sample",
+    "company": null
+   },
+   "stageEnteredAt": "2026-11-05T21:22:23Z"
+  },
+  {
+   "id": "900000000012",
+   "properties": {
+    "hs_lead_name": "Morgan Sample - Retail Developer",
+    "source": null,
+    "hs_pipeline": "lead-pipeline-id",
+    "hs_pipeline_stage": "attempting-stage-id",
+    "hs_primary_contact_id": "800000000012",
+    "hs_createdate": "2026-09-25T17:20:12Z"
+   },
+   "contact": {
+    "name": "Morgan Sample",
+    "company": "Example Realty 12"
+   },
+   "stageEnteredAt": "2026-10-06T15:44:21Z"
+  },
+  {
+   "id": "900000000013",
+   "properties": {
+    "hs_lead_name": "Noel Sample",
+    "source": null,
+    "hs_pipeline": "lead-pipeline-id",
+    "hs_pipeline_stage": "attempting-stage-id",
+    "hs_primary_contact_id": "800000000013",
+    "hs_createdate": "2026-09-24T20:11:53Z"
+   },
+   "contact": {
+    "name": "Noel Sample",
+    "company": "Example Realty 13"
+   },
+   "stageEnteredAt": "2026-10-06T15:38:03Z"
+  },
+  {
+   "id": "900000000014",
+   "properties": {
+    "hs_lead_name": "Oakley Sample",
+    "source": "Crexi",
+    "hs_pipeline": "lead-pipeline-id",
+    "hs_pipeline_stage": "connected-stage-id",
+    "hs_primary_contact_id": "800000000014",
+    "hs_createdate": "2026-09-24T18:20:10Z"
+   },
+   "contact": {
+    "name": "Oakley Sample",
+    "company": "Example Realty 14"
+   },
+   "stageEnteredAt": "2026-10-06T15:42:08Z"
+  },
+  {
+   "id": "900000000015",
+   "properties": {
+    "hs_lead_name": "Parker Sample",
+    "source": "Crexi",
+    "hs_pipeline": "lead-pipeline-id",
+    "hs_pipeline_stage": "connected-stage-id",
+    "hs_primary_contact_id": "800000000015",
+    "hs_createdate": "2026-09-23T17:51:31Z"
+   },
+   "contact": {
+    "name": "Parker Sample",
+    "company": "Example Realty 15"
+   },
+   "stageEnteredAt": "2026-10-06T15:37:38Z"
+  },
+  {
+   "id": "900000000016",
+   "properties": {
+    "hs_lead_name": "Quinn Sample",
+    "source": "Crexi",
+    "hs_pipeline": "lead-pipeline-id",
+    "hs_pipeline_stage": "attempting-stage-id",
+    "hs_primary_contact_id": "800000000016",
+    "hs_createdate": "2026-09-23T17:49:59Z"
+   },
+   "contact": {
+    "name": "Quinn Sample",
+    "company": "Example Realty 16"
+   },
+   "stageEnteredAt": "2026-10-06T15:41:35Z"
+  },
+  {
+   "id": "900000000017",
+   "properties": {
+    "hs_lead_name": "Reese Sample",
+    "source": "Crexi",
+    "hs_pipeline": "lead-pipeline-id",
+    "hs_pipeline_stage": "connected-stage-id",
+    "hs_primary_contact_id": "800000000017",
+    "hs_createdate": "2026-09-22T21:49:23Z"
+   },
+   "contact": {
+    "name": "Reese Sample",
+    "company": "Example Realty 17"
+   },
+   "stageEnteredAt": "2026-10-06T15:43:22Z"
+  },
+  {
+   "id": "900000000018",
+   "properties": {
+    "hs_lead_name": "Sage Sample",
+    "source": "Crexi",
+    "hs_pipeline": "lead-pipeline-id",
+    "hs_pipeline_stage": "connected-stage-id",
+    "hs_primary_contact_id": "800000000018",
+    "hs_createdate": "2026-09-22T21:07:25Z"
+   },
+   "contact": {
+    "name": "Sage Sample",
+    "company": null
+   },
+   "stageEnteredAt": "2026-10-06T15:40:08Z"
+  },
+  {
+   "id": "900000000019",
+   "properties": {
+    "hs_lead_name": "Taylor Sample -Mixed Use Retail Developer",
+    "source": null,
+    "hs_pipeline": "lead-pipeline-id",
+    "hs_pipeline_stage": "connected-stage-id",
+    "hs_primary_contact_id": "800000000019",
+    "hs_createdate": "2026-09-22T20:09:46Z"
+   },
+   "contact": {
+    "name": "Taylor Sample",
+    "company": null
+   },
+   "stageEnteredAt": "2026-10-06T15:39:36Z"
+  }
+ ],
+ "dealStageOrder": [
+  "990036394",
+  "1340000899",
+  "1365645876",
+  "187742594",
+  "187742595",
+  "187742103",
+  "989224514",
+  "989224515",
+  "1428876930",
+  "1441951564",
+  "187742598",
+  "187742599"
+ ],
+ "leadStageOrder": [
+  "new-stage-id",
+  "1365491059",
+  "attempting-stage-id",
+  "connected-stage-id",
+  "1429473863",
+  "qualified-stage-id",
+  "1361927502",
+  "unqualified-stage-id",
+  "1439855931"
+ ],
+ "stageLabels": {
+  "new-stage-id": "New ",
+  "1365491059": "Initial Info Sent",
+  "attempting-stage-id": "Following Up - Responsive",
+  "connected-stage-id": "Following Up - Nonresponsive",
+  "1361927502": "Idle ",
+  "qualified-stage-id": "Qualified"
+ },
+ "comments": {}
+}
